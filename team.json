@@ -760,17 +760,6 @@
     },
     {
       "owner": "shiwei",
-      "status": "decide",
-      "priority": "P2",
-      "due": "12/28",
-      "suggested": true,
-      "title": "首頁改版：預設主題與原型圖片",
-      "why": "改版開工前需要確定預設色系，以及原型中的圖片能否沿用。",
-      "how": "預設主題：A 深藍萊姆（原型色系）／B 維持現行；圖片：A 沿用／B 另行製作。",
-      "next": "待嘉華寄送 DEMO 後確認"
-    },
-    {
-      "owner": "shiwei",
       "status": "todo",
       "priority": "P1",
       "due": "12/11",
