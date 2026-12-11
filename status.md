@@ -20,17 +20,20 @@
 | 全站流量限制（搜尋、AI問答） | 資安 | Codex | Patrick | 115/12底 | 11/11院長簡報階段一項目。現況僅`api/feedback`有IP限流（每分鐘3次）；擴及全站需跨伺服器共用計數儲存。目的：防大量抓取、防AI問答費用異常 |
 | 旅宿業SIG方案地圖（12/1成果交流會前），作為跨中心試行第一案 | 外部協作 | Patrick | Alex | 12/1前 | 11/16提案（見當日）：SF現行上架「旅宿」24家／36筆、「飯店」17家／19筆（兩者重疊）；SIG 7家實證業者中6家已收錄（名單見內部紀錄）。缺口：多家來自資策會產業調查的廠商縣市、資本額、稅籍為空；實證方案依收錄原則不匯入SF。**待**：PPC決定是否進行、與分項1-3團隊洽談 |
 | 公開repo敏感資料清理：金鑰作廢、移除PDF、重寫git歷史、GitHub快取清除 | 資安 | Patrick | Patrick | — | 11/17稽核：`solution-finder`為公開repo，歷史中有2026-04-23～24寫在前端HTML的API金鑰6把（Anthropic 4、Airtable 2），根目錄有2份含第三方企業與聯絡人資訊的範例PDF（2026-08-07起）。GitHub secret scanning於4/23–24即已偵測6筆並標示Public leak（證實當時repo已公開），但未被處理。**處理結果**：①金鑰：Anthropic 4把後台已不存在（信箱無自動停用通知，刪除日期不明）；Airtable 1把已不存在、1把（唯讀，可讀Airtable主base）仍有效，**11/17 14:30刪除**；Vercel現用金鑰皆不在名單；6筆警示以Revoked關閉並留言；Secret Protection與Push protection確認開啟 ②PR #312移除2份PDF、`.gitignore`加`/*.pdf`（11/17 merge，重寫後`e7599e6`）③歷史重寫：11/17本機mirror演練（commits 827→825、金鑰10→0、PDF 4→0、`REMOVED_`標記18）；11/18 Codex於新mirror準備並驗證，PPC親自force push（見當日）④`refs/pull/*`（214個PR）仍指向舊歷史，11/18 Claude實測仍可取得舊資料，須GitHub Support清除——Virtual Agent兩次回覆無法辨識、第三次觸發rate limit，**待重試或改用一般表單**。Fork 0。**待**：GitHub Support完成後，以舊commit網址驗證為404；Airtable token影響評估另列 |
-| Airtable token外洩影響評估：是否向組長報告 | 資安 | Patrick | Alex | — | 11/17：外洩的唯讀token自2026-04-24至11/17有效，期間repo為公開，可讀取Airtable主base全部紀錄；Airtable非Enterprise方案無讀取紀錄，無法確認是否被讀取，只能保守假設已被讀過。**待PPC確認**：該base的Contacts表是否含個人姓名、手機、個人email；若含個資，建議向組長報告，通報與否由組織決定 |
+| Airtable token外洩影響評估：是否向組長報告 | 資安 | Patrick | Alex | — | 11/17：外洩的唯讀token自2026-04-24至11/17有效，期間repo為公開，可讀取Airtable主base全部紀錄；Airtable非Enterprise方案無讀取紀錄，無法確認是否被讀取，只能保守假設已被讀過。**待PPC確認**：該base的Contacts表是否含個人姓名、手機、個人email；若含個資，建議向組長報告，通報與否由組織決定 **12/10**：Airtable後台Personal access tokens全數刪除（4把，含Colab notebook內寫死者），清單為空；Colab Secrets的Airtable token一併刪除；兩個repo程式碼確認無Airtable token引用。Airtable正式退場（訂閱12/1停止）；影響評估（是否報告組長）仍待PPC確認 |
 | 帳號系統（IAM）：~~設計~~ ~~決策定案、P1資料表已建立~~ ~~P2程式＋申請制PR待merge~~ ~~#320、#322已併入#319分支；統一選單PR #323待驗收~~ ~~#320、#322、#323已併入#319分支（`e67b30e`），待切換日~~ 12/01正式上線（#319 `a4241a4`→#324 `b032f1a`→#325 `4c26875`），12/8關閉共用密碼 | 資安 | Patrick | Alex | ~~11/20初稿~~ ~~P2規格待寫~~ ~~切換日待定~~ 12/01上線；12/8關共用密碼 | 金流與PM資料上傳的共同前提。角色三層：super（PPC）、admin（PPC指定）、一般使用者。可沿用已關閉PR #156的分支（個人帳號登入）。帳號上線後，主題切換建議收進帳號選單；右上角現況僅「更多功能」，未放帳號佔位 **11/24決策（PPC「照建議」＋兩項修訂）**：D1 Supabase Auth（與MCP共用`auth.users`；不復活PR #156自建表）；D2 super建帳號＋臨時密碼、首次登入強制改密碼、不寄信（Supabase內建寄信每小時2封且只寄專案成員，magic link需院內SMTP或DNS設定，皆需IT配合，暫緩）；D3只限`@iii.org.tw`，外部人員個別核准（`is_external`）；D4角色`super`／`admin`／`user`；D5**修訂**：共用密碼由並行2～4週改為**一次切換**——原則為每次使用都能追到人，切換前建好全部帳號、公告切換日；程式保留共用密碼作緊急開關、預設關閉（`SHARED_PASSWORD_ENABLED=false`）；D6第一版計量AI呼叫（`api/claude.js`、`api/ask.js`、`api/manufacturing-analyze.js`、`api/manufacturing-recommend.js`）與查看聯絡資料（`api/company-detail.js`），登入頁加使用紀錄告知；D7舊`public.users` 13筆（雲端商務組同仁）由PPC提供email對照後在Supabase Auth重建，舊臨時密碼全部作廢；D8**新增**：啟用帳號上限30人，資料庫觸發器強制、停權不佔名額、調高須另寫migration（依據NIST SP 800-53 AC-2帳號建立須事前核准、最小權限等，見設計筆記六之二）。停權即時性：session改為`v2.到期.userUUID.HMAC`，每次請求查`is_active`（快取60秒，停權0～60秒內生效）；緊急時輪替`SESSION_SECRET`全員登出。設計筆記Project `claude/design_iam_mvp_2026-11-24.md`。**11/24 P1完成**：`migrations/20261124_iam_p1_user_roles_usage_logs.sql`（單一交易、前置檢查＋交易內自檢）於正式站執行成功——新建`public.user_roles`（`user_id`→`auth.users` on delete cascade、`email`小寫唯一、`role` check三級、`center`、`is_active`、`must_change_password`、`is_external`、`note`；約束`user_roles_email_domain`：非外部人員須`@iii.org.tw`；觸發器`user_roles_enforce_cap`上限30、以`pg_advisory_xact_lock`序列化）、`public.usage_logs`（`auth_method`／`action`受控值、`detail jsonb`、`ip_hash`；約束`usage_logs_user_method`：`auth_method=user`若且唯若`user_id`非空）；`contact_access_logs`新增`user_id`（on delete set null）＋索引。兩表RLS開、無policy，公開角色無權限；service_role僅`user_roles` SELECT／UPDATE、`usage_logs` SELECT／INSERT（append-only）。交易外驗證：RLS兩表true、公開角色（無）、`contact_access_logs` 18筆（11:54查詢為17筆；新增1筆時間15:58:21＋08，早於P1執行，交易內自檢執行前後筆數相同）。執行前本機模擬：第31個帳號被擋、停權後可補、恢復至31被擋、改其他欄位不受影響、重跑被前置檢查擋下。**待辦**：P2（Codex）登入／改密碼API、閘門改版與使用紀錄告知、v2 session與60秒停權快取、5支API計量、共用密碼緊急開關；P2會刻意改動行為等價測試基準，需逐項確認後更新。P3 PPC建立帳號（super本人＋12位同仁，須準備email）。P4切換日：關閉共用密碼、刪除`public.users`、移除Project中的舊帳號臨時密碼檔。30人上限的擴編準則待訂。可選：Claude Console設定月支出上限（目前自動儲值低於US$5補到US$20） **11/25 P2**：規格決策E1（授權修改`AGENTS.md`禁區`api/solutions.js`、`api/claude.js`、`api/ask.js`的指定行）、E2（密碼最短8碼，PPC決定；低於NIST SP 800-63B-4單因子15碼，以限流＋24項常見密碼黑名單補償）、E3（自行限流：同IP每60秒20次——院內共用對外IP；同帳號連續失敗5次鎖15分鐘——Supabase Auth以呼叫端IP限流，呼叫端為Vercel，所有使用者共用額度）、E4（計量只記時間、帳號、功能、成功與否，不記查詢文字）、E5（平台盤點儀表板`DASH_PASSWORD`不在範圍）。~~PR #319~~ 已完成review：29檔，`requireAuth`改async（漏寫`await`會讓Promise恆真而完全不驗證，加靜態守門：業務10處＋`api/auth.js` 2處＝12處皆須await）；測試483→617全過，Claude於Linux/Node 22獨立重跑617/617。Codex提出兩項規格補正並經PPC確認：守門總數10→12；Supabase password grant 429／5xx回503且不計失敗（避免切換日多人同時登入撞Supabase限流被誤鎖）。**11/25 P3／D3**：建第一個帳號時，前置檢查擋下`isd4.biz`——為院內正式備用網域（非正式專案人力、iii備用信箱），PPC只有isd4.biz信箱；D3修訂為`@iii.org.tw`或`@isd4.biz`（`migrations/20261125_iam_d3_domain_isd4.sql`）。帳號：PPC（super，isd4.biz）、Alex（admin，沿用MCP帳號）；魏梓廷預定admin。**11/25 Preview實測**（PR #319 Preview）：新閘門＋使用紀錄告知、無共用密碼入口；臨時密碼登入→強制改密碼→新密碼登入；AI搜尋2次＋查看聯絡資訊1次，`usage_logs` 3筆皆`auth_method=user`且有帳號、`detail`無查詢文字；停權15:09:53，60秒後重新整理被踢回閘門，正確密碼登入顯示「帳號未啟用」；恢復後立即可登入（登入強制重查不走快取）。**11/25 D2修訂為申請制**（S1～S4）：同仁於閘門自行申請（姓名、院內email、自設密碼），建立後未啟用；PPC以Teams與本人確認後以SQL啟用；Supabase公開註冊不開放，申請經伺服器以Admin API建立；同IP每60分鐘5次、待核准上限20（DB觸發器）。`migrations/20261125_iam_signup_request.sql`：新增`signup_source`（super／self）、`approved_at`（啟用時觸發器自動寫入）、約束`user_roles_self_pending`、觸發器`user_roles_signup_guard`、`service_role`加INSERT。~~PR #320~~ 已完成review（base為#319分支）：14檔，禁區零變更，測試617→694全過，Claude獨立重跑694/694；Codex補正：只有`email_exists`／`user_already_exists`回409，其他422回400。**待辦**：PR #320 Preview實測→merge進#319分支→同仁申請與核准→切換日merge #319（切換日當天同仁未核准前無法登入，公告方式或暫開`SHARED_PASSWORD_ENABLED`緩衝待定）；Supabase密碼最短長度改8（未確認）；Supabase公開註冊是否關閉（先確認MCP新使用者加入方式） **11/26**：PR #320 Preview實測A～G通過（拋棄式測試帳號：非院內網域被擋、送出申請、審核中登入顯示pending訊息、SQL核准`returning` 1列且`approved_at`由觸發器寫入、核准後登入不需改密碼、重複申請409），squash進#319分支`ed95ac3`。帳號選單（M1～M6，PR #322）：左下角浮動按鈕，含目前登入、主動變更密碼（可取消）、登出；Preview 8項通過，squash進#319分支`0ca5a46`。PPC決定最終樣式為右上角統一選單（U1～U6，漢堡＋頭像，帳號與功能連結合一，PR #323），左下角按鈕僅保留給無導覽列的`feedback.html`。刪除測試帳號時發現`usage_logs`約束與`on delete set null`矛盾，有使用紀錄的帳號無法刪除，已修正（見當日）。**待辦**：PR #323 Preview實測→merge進#319分支→同仁申請與核准→切換日merge #319（公告方式待定：A切換當天申請／B暫開`SHARED_PASSWORD_ENABLED`／C切換前以Preview申請）；Supabase密碼最短長度改8（未確認）；Supabase公開註冊是否關閉；今日修正SQL存入`migrations/` **11/27**：PR #323 Preview驗收（PPC帳號）：首頁、資料來源、知識庫、方案探索、比較、策略指南右上角「☰＋頭像」、無左下角按鈕；帳號區、功能4連結、帳號操作；點外部／Esc關閉；首頁搜尋→回首頁帳號區不重複；變更密碼→取消；登出後只剩☰、頭像清空；`feedback.html`為左下角備援；首頁問答3組淡色底與編號；手機440寬選單不超出；比較列與選單互不遮擋。`diagnosis.html`因`vercel.json`永久轉址至`/manufacturing.html`，畫面無法驗收（由`global-nav.test.mjs`涵蓋）。squash進#319分支`e67b30e`，tree與審查版`858aa0c`相同；main仍為`c0dfc2d`。頭像約1秒後出現（`session-check`往返；登入cookie為HttpOnly，前端無法自行讀取身分），PPC決定另開小PR改善（見P2）。**待辦**：切換日公告方式（A／B／C）與公告文字→同仁申請與核准→切換日merge #319；Supabase密碼最短長度改8（未確認）；Supabase公開註冊是否關閉；11/26修正SQL存入`migrations/` **12/01**：上線，採共用密碼與個人帳號雙軌一週（`SHARED_PASSWORD_ENABLED=true`）；同日追加#324新密碼限可列印ASCII、#325送出按鈕回饋，細節見當日。剩餘待辦：12/8關閉共用密碼；Supabase密碼最短長度、公開註冊設定仍未確認 |
 | PM資料上傳功能MVP（kick-off③） | 後端 | Patrick | Alex | ~~下週起~~ ~~12/8關閉共用密碼後~~ ~~12/8–12/11規格、12/14–12/25實作~~ ~~12/8填寫格式、12/9追加migration、12/10–12/16 AI草稿池、12/17–12/30統編檢查與審核頁~~ 暫停（首頁改版C之後復工） | 11/17評估：上傳（文字、圖片）→資料湖→AI校正→審核→寫入Supabase。前提為帳號（追蹤上傳者）。風險與對策：①審核人力（super＋admin，需估每週量）②PM可能上傳含個資或機密的計畫文件——先訂可上傳／不可上傳規則，原始檔放獨立空間 ③AI校正結果先進暫存表，審核通過才寫正式表，誤核可追溯與還原 ④誘因待驗證（上傳換點數、PM案例被搜尋到），先問2～3位PM ⑤Supabase免費方案檔案空間有限，MVP先做文字版 **12/01**：帳號已上線；排在12/8關閉共用密碼之後，使用者皆為個人帳號才能記錄上傳者。設計稿Project `claude/design_iam_upload_mvp_2026-11-20.md` **12/04**：PPC決定上傳MVP先做、首頁改版v2排在之後（理由：kick-off③已承諾、不確定性高的先做以提早暴露風險；上傳讓PM有登入理由，計量數字可早點累積；首頁改版為前端、風險低、可預估）。規劃：12/8–12/11定案與規格（第一版收錄對象、審核人、可／不可上傳規則、比對代碼；暫存表與RLS先在本機模擬Supabase測試）；12/14–12/25以2～3個PR實作（①暫存表＋上傳API＋上傳頁 ②統編檢查碼與資料庫比對代碼 ③審核頁＋通過後寫入正式表）。工商登記比對、圖片上傳、AI校正不在MVP。變數：主任交辦的稅籍／landscape後續若要求年底前產出，上傳時程順延 **12/07**：待決定事項增列第四項「上傳資料將來可否用於對外販售」（12/04對外銷售規劃信件後提出；上傳時取得用途同意的成本遠低於事後補），與收錄對象、審核人、可／不可上傳規則一起整理成選擇題 **12/07下午**：決策（方案＋案例；super＋admin審核，admin不審自己的、新建公司限super；只收公開資訊；對外用途逐筆勾選，正式表加`external_use`、既有資料預設`unconfirmed`；案例關係類型上傳只開放媒合案例／客戶案例）。PR①已執行（`migrations/20261207_upload_submissions.sql`，PR #326→`0de85cc`）。PR②上傳API＋上傳頁 PR #327（`99c68d7`，912/912）Preview驗收發現填寫錯誤，未merge。PPC改為AI抽取→草稿池→上傳者確認→送審→審核，PR #327疊加繼續；設計稿Project `claude/design_upload_ai_draft_2026-12-07.md`、審核標準`claude/upload_review_standard_v0_2026-12-07.md` **12/08**：暫停，改做首頁改版A＋B＋C；PR #327（`99c68d7`）停在分支`feat/upload-mvp-pr2-submit-2026-12-08`未merge，Preview測試資料（上傳編號1、2）保留。《上傳欄位填寫格式v1》、追加migration未開始；復工時程排在首頁改版C之後 |
 | 測試寫死重寫前commit hash（4檔5項失敗） | 測試 | Codex | Patrick | — | 11/19 PR #314全套測試301／304＋SF MCP 96／98，5項失敗：測試以`git show <hash>:檔案`讀取舊版程式比對，而這些hash在11/18重寫後已不存在——`company-search`（`d392cbc`，1項）、`contact-access-log`（`4d47b89`，1項）、`supabase-read-equivalence`（`a64548b`，1項）、`sf-mcp-v1-2`（`a91e900`，2項）。Claude於`9f9b196`（不含#314）重跑，同樣失敗，確認與#314無關。修正方向：以commit標題＋日期找出重寫後對應的hash替換；驗證時須在修正前失敗、修正後通過 **11/23**：PR #315全套測試再次確認5項；其中contact-access-log、supabase-read-equivalence兩檔為**載入階段失敗**，檔內其餘測試全部未執行、統計上只算1項，等於`api/company-detail.js`、`api/solutions.js`的保護目前失效。優先度提高，PR-1後處理 |
 | 首頁問答教學PR-2／PR-3 | 前端 | Codex | Patrick | — | PR-2：導覽列直接攤開7頁、預留登入位置；首頁下方原統計列（2,251／1,103／2）與新膠囊數字重複，一併整理。PR-3：資料來源區塊、「換你問問看」；`sources.html`數字寫死且過期（總數2,443、新北36、臺灣雲市集1,226，資料庫為2,489／56／1,222），PR-1新增兩個連到該頁的入口後落差明顯，改即時讀取 **11/26**：導覽列改為右上角統一選單（漢堡＋頭像，含帳號區與4個功能連結，PR #323），不採「攤開7頁」；首頁問答示範3組加淡色底與「問答1／2／3」小標，併入PR #323。PR-2剩餘：首頁統計列與膠囊數字重複的整理 **11/27**：PR #323 Preview驗收通過、併入#319分支（隨切換日上線） **12/08**：PR #328 Preview確認`sources.html`在`/api/stats`回應前先顯示寫死數字（總數2,443、臺灣雲市集1,226、農業AI館9），回應後才換成即時值（2,243、1,031、0）；截到載入前畫面會得到過期數字。擬改為載入前顯示「—」，未排程 |
-| ~~12/8~~ 12/9關閉共用密碼 | 資安 | Patrick | — | ~~12/8（一）~~ 12/9（三） | Vercel環境變數`SHARED_PASSWORD_ENABLED`（Config類型，非Secret）改為`false`→Redeploy→確認登入頁「使用共用密碼登入」消失。`_lib/auth.js`的`requireAuth`以`identity?.method === 'shared' && sharedLoginEnabled()`判斷，開關關閉後已登入的共用密碼session也會被拒絕；`sharedLoginEnabled()`為`=== 'true'`嚴格比對，值錯誤時預設關閉 **12/07**：原寫「12/8（一）」星期有誤（12/8為週二）。同日三次調整：先決定並行、不主動關（帳號數少）→改為條件式（啟用12個或跨中心試行前）→定案12/9（三）關閉。理由：12/01通知信已公告並行一週；共用密碼可用期間沒有申請誘因。12/07寄全員通知信。當天步驟：先核准待處理申請→`false`→Redeploy→驗證共用密碼無法登入、個人帳號可登入；異常時改回`true`再Redeploy |
+| ~~12/8~~ 12/9關閉共用密碼 | 資安 | Patrick | — | ~~12/8（一）~~ 12/9（三） | Vercel環境變數`SHARED_PASSWORD_ENABLED`（Config類型，非Secret）改為`false`→Redeploy→確認登入頁「使用共用密碼登入」消失。`_lib/auth.js`的`requireAuth`以`identity?.method === 'shared' && sharedLoginEnabled()`判斷，開關關閉後已登入的共用密碼session也會被拒絕；`sharedLoginEnabled()`為`=== 'true'`嚴格比對，值錯誤時預設關閉 **12/07**：原寫「12/8（一）」星期有誤（12/8為週二）。同日三次調整：先決定並行、不主動關（帳號數少）→改為條件式（啟用12個或跨中心試行前）→定案12/9（三）關閉。理由：12/01通知信已公告並行一週；共用密碼可用期間沒有申請誘因。12/07寄全員通知信。當天步驟：先核准待處理申請→`false`→Redeploy→驗證共用密碼無法登入、個人帳號可登入；異常時改回`true`再Redeploy **12/10**：`usage_logs`近7天`user` 19次、`shared` 0次 **12/11**：尚未關閉（正式站登入框仍顯示「使用共用密碼登入」），新日期待定 |
 | 同仁帳號申請與核准 | 專案管理 | Patrick | — | ~~12/8前~~ 12/9前 | 12/01通知信寄出（12人，另以回信補充密碼字元規則）；待核准清單：`select email, note, created_at from public.user_roles where signup_source = 'self' and approved_at is null and is_active = false`；核准：`update public.user_roles set is_active = true where email = ... and signup_source = 'self' and approved_at is null returning email, is_active, approved_at`。12/01核准1人（`approved_at` 09:17:37 UTC）。12/01晚間：至維（申請信箱`juliushuang@isd4.biz`）、永強確認皆已啟用 **12/07**：`user_roles`啟用7個（super建立4：patchang、lee8、carrie、dustinwei；自行申請3：juliushuang、kyc、angietsao，angietsao核准於12/04 08:29:02 UTC），待核准0（`where is_active = false and approved_at is null`）；尚未申請6人。Auth清單`Last sign in`為空：kyc、dustinwei、angietsao |
 | 主任交辦：~~MIC資服調查議題分群（拓展海外先行）~~ 12/02改為資服業者母體更新與盤點 | 專案管理 | Patrick | Carrie | ~~12/3會議；12/7 v0~~ 12/3交付（已寄出） | 11/30規劃草案v0（PDF 5頁）與信件寄出；12/01兩年原始資料於本機去識別化、2026樣本海外四分群（見當日）。**待**：下載data.gov.tw「公司登記（依營業項目別）－國際貿易業」（dataset 45647），與稅籍62/63主業17,135家比對（定義D3），於本機以MIC Q11計算precision／recall **12/02**：主任指示先觀望（MIC也在整理業者資料並討論細分類），議題分群、D3比對、12/7 v0暫緩。改做稅籍更新（17,135→18,091筆，總機構17,763家）、盤點與範圍口徑四選項，產出Excel名單、報告、簡報（見當日）。**待**：12/3寄出；分類架構確定後再銜接 **12/03**：已書面交付（手機閱讀版、完整簡報），並以選擇題請示三件事。**待**：主任回覆 |
 | ~~色彩主題（多主題切換）~~ ~~首頁改版v2：組長原型版面＋5款色彩主題（含暗色）＋中段區塊~~ 首頁改版A＋B＋C：A 色系＋主視覺＋名稱標誌（12/08上線）、B top bar、C 首頁區塊＋頁尾；多主題切換延後 | 前端 | Codex | Patrick | ~~12/28起（排在PM資料上傳MVP之後）~~ 12/08起：A 12/08上線、B 12/10上線、C1規格12/10 | 11/23 PPC提出多色版型；DEMO三主題（晨光青＝現行、夜航＝深色、公務藍）於設計畫布。切換原理為替換CSS token；工作量在於`index.html`大量Tailwind寫死色（`bg-white`、`text-slate-800`等）需先改token、各主題對比度檢查、驗收量×主題數。建議先做淺色＋深色（依系統設定），第三主題待需求確認；排在IAM之後 **12/04**：組長12/3以信件提供ConsulAgent原型（GPT產出，深藍＋萊姆綠，7頁籤、資料皆示意）。Claude以現行首頁實作DEMO（本機渲染後轉靜態頁，私人頁面）：①主視覺左文右圖兩欄、標題字級加大、膠囊按鈕、問答區獨立淺色區塊 ②5款主題：深藍萊姆（預設）、Tiffany、專業藍、琥珀、暗色，切換鈕放在右上角選單「外觀主題」，5款文字對比皆達WCAG AA；暗色以Tailwind `slate`／`white`對應CSS變數整組反轉 ③中段6區塊：AI+／GOV+／CASE+／MCP+四欄、關於資料庫、找方案（3筆真實方案）、政府計畫來源（資料庫即時筆數）、導入案例（3則案例文件）、MCP串接。範圍限首頁，不新增原型的訂閱方案、研究智庫等頁籤。現行Tiffany的focus外框對比1.99:1（低於3:1），改版時一併修正。12/3「只換色」規格`codex_spec_consul_theme_2026-12-03.md`未執行，改併入本項。拆分與估計：A 版面＋組長色系1～2天、B 4款亮色主題＋切換約1天、D 中段區塊1～2天、C 暗色4～6天（首頁灰白色class 330個＋狀態色166個；其他6頁`<style>`內寫死色碼約440個，知識庫圖表另計）。待決定：預設主題、暗色開放時機（8頁完成才開放／先開放首頁）、主題記在瀏覽器或帳號、主視覺與人物圖沿用原型或另製、是否加「跟隨系統」 **12/08**：PPC決定上傳MVP暫停、改做本項（理由見當日）。A於12/08上線：PR #328（實作`6d58743`、SYNC `ec7b116`）squash→main `1fb927a`；規格Project `claude/codex_spec_home_redesign_a_2026-12-08.md` v3（D1～D12）。範圍與細節見當日。**PR-B範圍定案**：top bar 4入口（找方案`/`、找公司`/?tab=company`、知識庫、資料來源）＋主按鈕「開始AI分析」（`/manufacturing.html`）；各頁`<title>`統一為「頁面名稱｜顧問智援」並移除emoji；知識庫頁大標改新名稱；選單「方案探索」改「AI方案分析」；調整3項守門測試與`theme.css`的`@media`；導覽列標誌不加框。待決定：登入框（`auth-gate.js`）按鈕仍為Tiffany `#0b9d8d`，是否併入PR-B只改顏色。**PR-C**：三格卡疊壓、關於（圖片空框）、AI+／GOV+／CASE+／MCP+、精選方案、GOV來源索引、案例、MCP、產業策略、深色CTA、頁尾。主視覺圖片來源待確認 **12/09**：PR-B規格Project `claude/codex_spec_home_redesign_b_2026-12-09.md`（基準`1fb927a`，測試713→724）；入口列顯示寬度由1180px改為1024px（4個入口即可容納，待PPC確認）。Codex已完成預檢、建分支`feat/home-redesign-b-2026-12-09`並套用、反向驗證（68／49／19）；修改後測試已核准未執行，工作目錄未commit，細節見當日 **12/10**：PR-B上線（#330 squash→main `60dfc1a`，tree與PR head `36779010`相同），Preview驗收9項通過、正式站確認。PR-C拆三個PR：C1（②入口卡、④AI+／GOV+／CASE+／MCP+、⑪頁尾、資料來源頁大標去emoji）、C2（⑤方案卡、⑦案例卡）、C3（⑥來源卡、⑧MCP），每個區塊須有真實資料、不新增Vercel Function；現有問答示範、熱門篩選、主題區保留。C1規格Project `claude/codex_spec_home_redesign_c1_2026-12-10.md`（基準`866aecc`，附錄A `4855f42c…`，722/2→731/0）；④取代原「資料庫規模」三格，待PPC確認。Codex預檢已核准、結果待確認；Codex工作目錄被PR①分支佔用，C1工作位置（另開worktree或依序）待定。手機右側溢出12/10量測無溢出，不處理；AI分析頁主按鈕維持只有`aria-current`，細節見當日 |
-| 新同仁袁崇惟協作：資料庫唯讀權限與分階段開放 | 專案管理 | Patrick | 世威 | 12/11會議 | **12/09**：定位為DBA（資料ETL、資料庫維運），PPC為主、崇惟為副；發現規則疑義時由PPC說明院內業務邏輯後討論定案。第1階段唯讀角色`sf_readonly`與`companies_ro`檢視已建立（腳本Project `claude/sql_sf_readonly_role_2026-12-09.sql`，細節見當日）。個資與同仁使用紀錄相關表維持關閉，依工作需要再開。12/11（五）「資服業者資料庫-開發方向定錨」會議（世威、崇惟）：決定崇惟的時間配置，以SF MVP目標範圍為依據；SF功能（資料庫、顧問上傳、MCP、前端UI）擬以LV1／2／3分級呈現目前目標，PPC認為LV1已達成、考慮增列LV4。崇惟建議`solution-finder` repo改為private，討論中 |
-| AI功能故障與測試失敗未被偵測：模型停用、repo無CI | 後端 | Patrick | Patrick | — | **12/10**：`claude-sonnet-4-5`於2026-11-30停用（API回404），`api/ask.js`（首頁詢問AI、方案比較AI問答）與`api/manufacturing-recommend.js`（AI方案分析產生推薦）自11/30起失敗，12/10 PPC操作時才發現；#329改`claude-sonnet-5-5`修復（main `866aecc`）。#329 merge後main有2項測試失敗（IAM逐位元組比對`api/ask.js`），GitHub checks只有Vercel部署、repo無CI跑測試，未被擋下，修正併入首頁改版C1。**待決定**：①API呼叫失敗通知 ②`ask_logs`是否記錄失敗請求 ③Anthropic模型停用公告排入定期檢查（Haiku 4.5兩支API仍在用） ④GitHub Action每個PR自動跑全套測試（PR①自動審查只做範圍掃描） |
+| 新同仁袁崇惟協作：資料庫唯讀權限與分階段開放 | 專案管理 | Patrick | 世威 | 12/11會議 | **12/09**：定位為DBA（資料ETL、資料庫維運），PPC為主、崇惟為副；發現規則疑義時由PPC說明院內業務邏輯後討論定案。第1階段唯讀角色`sf_readonly`與`companies_ro`檢視已建立（腳本Project `claude/sql_sf_readonly_role_2026-12-09.sql`，細節見當日）。個資與同仁使用紀錄相關表維持關閉，依工作需要再開。12/11（五）「資服業者資料庫-開發方向定錨」會議（世威、崇惟）：決定崇惟的時間配置，以SF MVP目標範圍為依據；SF功能（資料庫、顧問上傳、MCP、前端UI）擬以LV1／2／3分級呈現目前目標，PPC認為LV1已達成、考慮增列LV4。崇惟建議`solution-finder` repo改為private，討論中 **12/10**：ETL初盤交付——Drive「Colab Notebooks」以`yvic@isd4.biz`分享（加註者、一般存取權限制），子資料夾「使用說明」放作業說明（docx）與資產盤點表（xlsx，144個notebook歸91組）；崇惟先填「寫入」49組 **12/11**：定錨會議——建GitHub組織`dsi-data-lab`、不買GitHub Team；崇惟可取得完整資料庫備份；寫入權限另建`sf_editor`（SQL Project `claude/sql_sf_editor_role_2026-12-11.sql`），已交崇惟執行，**待**驗證結果；週備份自動化、每日海巡交崇惟（海巡教學製作中）；解耦順序：資料合約層→規則收斂→拆repo |
+| AI功能故障與測試失敗未被偵測：模型停用、repo無CI | 後端 | Patrick | Patrick | — | **12/10**：`claude-sonnet-4-5`於2026-11-30停用（API回404），`api/ask.js`（首頁詢問AI、方案比較AI問答）與`api/manufacturing-recommend.js`（AI方案分析產生推薦）自11/30起失敗，12/10 PPC操作時才發現；#329改`claude-sonnet-5-5`修復（main `866aecc`）。#329 merge後main有2項測試失敗（IAM逐位元組比對`api/ask.js`），GitHub checks只有Vercel部署、repo無CI跑測試，未被擋下，修正併入首頁改版C1。**待決定**：①API呼叫失敗通知 ②`ask_logs`是否記錄失敗請求 ③Anthropic模型停用公告排入定期檢查（Haiku 4.5兩支API仍在用） ④GitHub Action每個PR自動跑全套測試（PR①自動審查只做範圍掃描） **12/10（另一視窗）**：擬週五例行加查`usage_logs`中AI呼叫`ok=false`筆數（欄位名稱待以實際schema確認）；`claude-haiku-4-5-20251001`換版評估（候選`claude-haiku-5-5`，換版前比較分類結果一致性） |
+| 金鑰盤點收尾：舊Anthropic金鑰刪除、到期輪替、正式站金鑰改綁Service account | 資安 | Patrick | Patrick | 2027-12-17輪替 | **12/10**：起因與處置見當日第6項。已完成：Supabase default secret key刪除、Anthropic新金鑰（到期2027-12-31）更新Vercel `ANTHROPIC_API_KEY`／`CLAUDE_API_KEY`並Redeploy、舊金鑰2把停用、Airtable token全數刪除、Colab Secrets刪除3項、含聯絡人輸出的notebook 6個清除輸出 **12/11**：postgres密碼重設（自動產生、存密碼管理器）。**待**：①停用的舊金鑰觀察後刪除 ②新金鑰到期前兩週（2027-12-17）輪替 ③正式站金鑰長期改綁Service account |
+| SF程式庫移至GitHub組織`dsi-data-lab`：收尾 | 專案管理 | Patrick | 世威 | — | **12/11**：新repo `dsi-data-lab/solution-finder-production`（public，單一commit `2e6b916`，159檔）上線，Vercel Production改連新repo（網址不變）；`Pcc329/solution-finder`改private並archive。**待**：①Codex與Claude GitHub App授權組織 ②本機clone改remote ③文件、規格書範本、`AGENTS.md`中的`Pcc329/solution-finder`改為新repo ④崇惟加入組織與repo權限 ⑤精簡化盤點規格（`claude/codex_spec_sf_inventory_2026-12-11.md`）依新repo調整後交Codex ⑥DSI縮寫與世威確認 ⑦進行中分支（PR #327上傳MVP、PR自動審查、首頁改版C1）改在新repo接續的方式 |
+| `.gitignore`未排除AI代理設定資料夾 | 資安 | Codex | Patrick | — | **12/11**：週會素材風險比對（外部研究：AI程式代理設定檔`.claude/settings.local.json`會記下含憑證的指令並被commit進公開repo）。新repo目前無`.claude/`、`.codex/`檔案，金鑰樣式掃描0筆；`.gitignore`未列這兩個資料夾。擬補上並評估commit前金鑰掃描 |
 
 ### P2
 | 項目 | 分類 | 執行人 | 決策人 | 預計時間 | 狀態 |
@@ -189,164 +192,3 @@
 | MCP每日明細上限：維護者帳號被擋、上限數字待查 | 後端 | Patrick | Patrick | — | 11/16：以MCP `get_solution`查SOL-1314時回傳「今日查詢明細已達上限（40 筆）」；11/13紀錄為每日明細300筆、`daily_limit`預設300。待查該帳號`sf_mcp_users.daily_limit`設定與計數方式，並決定維護者帳號是否放寬 |
 | 首頁v1後續小修 | 前端 | Codex | Patrick | — | 11/17–18驗收時記錄：①手機切到「找公司」時，主視覺下方保留「試試看」3列高度，空白明顯（可改單列橫向捲動）②左上角logo仍為舊綠色（品牌決定）③手機版儀表板次導覽3列，固定時佔約1/4畫面（可改單列左右滑動）④儀表板頂部深藍色未改 ⑤亮色／暗色模式（v1.1；中性色變數化後接上暗色值；主題偏好「跟隨系統／亮色／暗色」，跟隨系統時監聽`prefers-color-scheme`變化） ⑥（11/19）資料載入中的範例chip為停用狀態但外觀與可點時相同，可比照「AI 搜尋」按鈕加`disabled:opacity-60` ⑦（11/19）找公司候選清單會列出「收錄0筆方案」的公司（例：查「資訊」第一家），點入為空的公司檔案；待決定排除或排到最後 |
 | 忘記密碼自助重設 | 資安 | Patrick | Alex | — | **12/04**：帳號系統上線後同仁可從頭像選單自行變更密碼，但忘記密碼仍須由super以SQL重設（Supabase的recovery信與magic link未啟用，網站沒有重設連結的處理頁）。帳號數增加後再評估。原「使用者自助改密碼功能」已於12/04封存 |
-
----
-
-# 2026-12-07
-
-1. **12/04補記**
-   - 待追蹤事項表清理：清理前218列存`status/待追蹤事項_快照_20261204.md`；已完成62列封存`status/待追蹤事項_已完成_至20261204.md`；主表收緊為50列（11/20後有動態或有未來到期日），其餘107列移至「想法池」（每月檢視）。`6363988`、`66e0b4b`
-   - 週報：`report.md`與`report/report-2026-12-04.md`（內容相同，SHA-256 `0a0be725…079305`）。`b78373e`
-   - 給組長的週報信本週不寄，待同仁上傳MVP完成後再寫
-2. **對外銷售規劃信件**（12/04下午）
-   - 竺瑩寄財務副主任，主旨「台灣資服產業資料庫 - 對外銷售之帳務確認」，副本世威、梓廷、PPC。附件8頁：三方案（Explorer免費／Consultant NT$990月、NT$9,900年／Studio NT$2,990月、NT$29,900年）、API額度100／3,000／10,000次月、金鑰1／5／10把、信用卡定期定額、取消不退刷、無超量收費、ECPay（原型）、2027年3月網路銷售上線；請財務確認A收款帳號、B發票抬頭、C簽約法人與稅務
-   - 世威轉信給主任：先釐清發票與金流串接，服務定位與功能需主任定調才往下執行
-   - 主任回覆：肯定為服務的Sales Kit；詢問能否與資服業者組合（如客服、知識庫）提高單價
-   - PPC判斷：不回信、不改排程。現況對照表存Project `claude/對外銷售規劃_現況對照表_2026-12-07.md`：簡報四項服務中AI推薦與案例已有、政府資源與研究無資料、MCP有但無金鑰與額度；對外收費需要的外部註冊、方案權限、金鑰與額度、金流、發票、條款皆無；另列資料授權、聯絡資訊（個資）、服務等級（Free方案無自動備份）等非開發但需先回答的事。未估工
-3. **共用密碼關閉日**（同日三次調整）：先決定並行、不主動關（帳號數少）→改為條件式（啟用達12個關閉，最晚跨中心試行前）→定案**12/9（三）關閉**。理由：12/01通知信已公告並行一週，照公告執行；共用密碼可用期間沒有申請誘因。待追蹤表原寫「12/8（一）」星期有誤，一併更正
-4. **帳號盤點**
-   - `select email, signup_source, is_active, approved_at, created_at from public.user_roles order by created_at;`：7列皆`is_active=true`（super建立4、自行申請3）
-   - 待核准：`... where is_active = false and approved_at is null` 回傳0列。第一次只執行`where`子句，回`42601 syntax error at or near "where"`
-   - 上週週報寫「啟用帳號6個」為12/04稍早數字；angietsao於12/04 16:09（台灣時間）申請、16:29核准，現為7個
-   - Auth清單9個：比`user_roles`多`kaiser@isd4.biz`（身分待確認）與`patrick0814@gmail.com`（PPC的MCP身分，12/01已記），兩者皆無法登入網站。`Last sign in`為空：kyc、dustinwei、angietsao
-5. **全員通知信**：寄12人（名單依Project `new_users_accounts_pending.csv`），列出已有帳號6人、尚未申請6人；說明改用個人帳號的原因（同仁上傳資料需知道提供者以審核與聯繫、使用紀錄可對應個人）；請未申請者12/8下班前申請、送出後回信或LINE通知；已有帳號者12/9前登入一次確認密碼。信中不含密碼
-6. **待辦**：12/9關閉共用密碼；`kaiser@isd4.biz`身分確認；同仁上傳MVP規格（12/8–12/11）；裁剪工具規格書第7節基準重算後交Codex
-7. **同仁上傳 MVP：決策與資料庫查證**
-   - 四項決策（選擇題）：收錄方案＋案例；super＋admin審核；只收公開資訊；對外用途每筆勾選，並寫進正式表（PPC：長期規劃先做）
-   - 查證（PPC於SQL Editor執行，唯讀）：`information_schema.columns`查`solutions`、`cases`欄位；`pg_enum`查`case_type_t`（輔導規劃／實績案例／AI模擬示範）、`confidentiality_level`（公開／內部可看／封存）、`outcome_status_t`（實際成效／預期成效／模擬數據）；`solution_id`前綴分布（`SOL-`1467、`SOL-MOE-`329、`SOL-SME-`279…）；`record_status`正常寫「正常」1009筆、無NULL；`cases.case_id`預設`nextval('cases_case_id_seq')`；`case_relationship_type`媒合40／客戶38／待分類30／廠商7
-   - `company_id`即統編（`'^[0-9]{8}$'`）1,103筆；例外`111800717`為案例導入企業。公司表組成見待追蹤「資料品質」列。查詢時改用只看`company_id`格式的寫法，未執行`select *`（公司表含`ceo_name`、`contact_email`）
-   - 案例關係類型：依每類前3筆實際資料定義——媒合案例＝我方促成；客戶案例＝以導入企業為主角、非我方促成；廠商案例＝以廠商為主角、導入企業不明（不符案例收錄標準v1必要條件1、5，上傳不開放）；待分類＝匿名模擬案例
-   - 同仁（廖信吉）提供9筆新創嚴選廠商DIGITIMES報導清單：以方案關鍵字比對，MoldLink屬型智聯網（93510437，清單列的是導入企業）、Janus netKeeper屬一安智能（60715693，清單誤列華馳）。更正上午的判斷：依案例收錄標準v1，主角為方案商的報導應走方案上傳，不是案例
-   - 文件：設計稿v0.1、審核標準v0.1（退回代碼6個、3個工作日時效）、PR②規格書，皆存Project
-8. **PR①：暫存表上線**
-   - 備份`backup_20261207.sql` 6.98 MB，OneDrive副本雜湊一致；密碼於`pg_dump -W`提示時輸入
-   - migration：正式表`solutions`、`cases`加`external_use`（allowed／internal_only／unconfirmed，既有資料`unconfirmed`）；`upload_submissions`（`payload`寫入後不可改、離開pending整列凍結、禁止刪除、每人24小時20筆）；`upload_approve()`、`upload_reject()`（單一交易、`for update`鎖列、admin不審自己的、新建公司限super、核准寫`solution_status_log`「新增_同仁上傳」）；審核狀態只能經兩個函式變更（`app.upload_review`）；`usage_logs.action`加`upload_submit`、`upload_review`；權限僅`service_role`
-   - 本機PostgreSQL 16模擬Supabase測試38項通過，含4個故意寫壞的反例（拿掉RLS、拿掉權限回收、重複執行、正式表多一個必填欄位、`usage_logs`約束已被改過）與並發核准測試（第二人等2秒後得「已審核」，只建1筆）。測試中發現：失敗的insert也會用掉identity編號，測試不可假設編號連續
-   - SQL Editor執行時Supabase警告`v_before`未開RLS：該表為`create temp table ... on commit drop`，選Run without RLS
-   - 驗證：solutions 2489／unconfirmed 2489、cases 115／115、anon無暫存表與函式權限、`usage_logs_action_check`含`upload_submit`
-   - 存檔：Codex新作業區「solution-finder｜同仁上傳 MVP」，PR #326 squash→`0de85cc`；檔案SHA-256 `5e86010…`
-9. **PR②：上傳API＋上傳頁（PR #327，未merge）**
-   - Vercel Hobby上限12個Function，上傳API掛在`api/companies.js`的`action=uploads`
-   - Codex預檢回報兩處規格落差：`auth-gate.js`有舊浮動選單與新版導覽兩套帳號選單（規格只寫舊的），兩套都加「上傳資料」
-   - 基準測試三次：①`--import`用Windows路徑失敗 ②`contact-access-log`第128行收到`MODULE_TYPELESS_PACKAGE_JSON`警告——原因是`C:\Users\S25036\package.json`（無`"type"`），Node往上找到；本機重現後同意只加`--disable-warning=MODULE_TYPELESS_PACKAGE_JSON` ③802/802
-   - 錯誤訊息原帶英文鍵名，改為中文標籤（`FIELD_LABELS`），`field`維持英文
-   - 修改後912/912（新增110項）；Claude於Linux獨立重跑（不含sf-mcp）704→814全過
-   - Preview驗收：上傳編號1（方案）、2（案例）皆pending，但`company_name`存成`60715693`且無`company_id`、提供廠商存成「型智」且無統編、`solution_names`存成報導網址。兩筆保留，PR④審核時以`review_payload`補正（編號1將以重複退回）
-10. **方向調整：AI草稿池**
-   - PPC：原則上不要人工填寫，改為AI抽取→草稿→上傳者確認→送審→審核
-   - 成本：Haiku 5.5每筆約NT$0.05（官方定價$0.10／$0.50每百萬token，一篇約4,000字估算）
-   - 確認（選擇題）：審核維持super＋admin；草稿可捨棄但不刪除（`withdrawn`）；輸入網址＋貼上文字；PR #327疊加繼續
-   - 設計：三層內容分存（`ai_payload`建立即凍結、`payload`送審時凍結、`review_payload`審核時凍結），可逐欄統計AI準確率；統編不由AI填，一律由上傳者點選確認；不存報導全文
-11. **待辦**：12/8《上傳欄位填寫格式v1》；12/9追加migration；12/9關閉共用密碼；計量帳`upload_submit`查詢待補跑
-
----
-
-# 2026-12-08
-
-1. **排程調整**：同仁上傳MVP暫停，改做首頁改版A＋B＋C（12/07晚PPC決定）。PR #327（`99c68d7`）停在分支`feat/upload-mvp-pr2-submit-2026-12-08`，未merge
-2. **盤點：首頁比照組長原型**
-   - 組長原型zip＋12張截圖與SF現有功能逐項對照，存Project `claude/盤點_首頁比照組長原型_2026-12-08.md`（top bar對照、首頁11區塊對照、圖片處理、不做清單、拆分）
-   - 拆成三個PR：A 色系＋主視覺版面＋名稱標誌、B top bar（全站）、C 首頁區塊＋頁尾（全站）
-   - 顧問AI助手不放top bar；原型的訂閱方案、研究智庫等不做；無圖片處先放空框
-3. **名稱與標誌**
-   - 名稱「顧問智援」（比照原型ConsulAgent，另列5個候選），副標「CONSULTANT + AGENT · 資服產業資料庫」，主名稱在上
-   - 標誌1B：深藍方底`#081E2A`、白色資料層、萊姆綠`#D0F46B`放大鏡框與把手、白色四角星（概念：放大鏡在資料中找到idea）。設計畫布Main（5方向）、Fusion（C×E）、Overlay（1A～1E）
-   - 檔案SHA-256：`public/brand/logo-mark.svg` `96d50be7…`、`public/favicon.svg` `1525a02d…`、`public/apple-touch-icon.png` 180×180 `5a2f2d1f…`、`public/favicon.ico` 16／32／48 `e2a0ef43…`
-4. **主標與副標**：「政府計畫收錄／數位轉型方案與廠商，一處查齊」；副標由一句話改為三個四字詞「多源彙整｜來源可溯｜定期查核」
-5. **DEMO**：Claude以本機渲染（Playwright＋Chrome、API以示意資料mock）轉成靜態頁，私人artifact「首頁改版 A 預覽」，含改版前後、PR-A、選單、搜尋結果、方案詳情、找公司及各功能頁。三格卡原與主視覺貼齊，改為`-mt-20 md:-mt-32`疊壓、主視覺底部漸層
-6. **PR-A規格**：Project `claude/codex_spec_home_redesign_a_2026-12-08.md` v3（取代v1、v2）
-   - D1～D9沿用12/04；D10名稱（7頁導覽列、首頁kicker、首頁`<title>`「顧問智援｜資服產業資料庫」）；D11標誌1B；D12主標與副標
-   - `theme.css` 17個token＋9條`#global-nav`規則；萊姆綠只當填色，細線改`--sf-accent-400` `#6B9841`（7處）；`auth-gate.js`、`global-nav.js`零變更
-   - 附錄A diff SHA-256（LF）`32e44626…`；Claude於基準`0de85cc`套用，測試709→713；新版`tests/theme-tokens.test.mjs` `35eea42a…`
-7. **圖檔交付**：對話中直接傳PNG會被平台重新壓縮（`apple-touch-icon.png` 5,282→11,052 bytes）；改以zip傳送，PowerShell `Expand-Archive`解壓後`Get-FileHash`核對一致再複製到`public/`。規格要求圖檔不得由Codex產生或轉檔
-8. **Codex執行（逐段送審）**
-   - 預檢三段：分支與HEAD、檔案Hash、基準測試709/709/0（`baseline.tap.log` `214ce401…`，Node v24.14.1預設spec reporter）
-   - 實作第一次`git apply`回`patch does not apply`：演練未加`-c core.autocrlf=false`、實際套用有加，兩次換行設定不一致（本機`core.autocrlf=true`，`tests/theme-tokens.test.mjs`工作目錄為CRLF）。唯讀診斷確認未部分套用；修正版兩次皆用作業區原設定，套用後轉LF。diff stat 12檔、145新增、84刪除，與Claude逐行一致
-   - 反向驗證：基準`public/`＋新版測試，14項中9通過、5項失敗，失敗名稱與規格相同（`reverse.tap.log` `dc50786d…`）
-   - 修改後：713/713/0（`post-change.tap.log` `2266089e…`）、`unified-nav.test.mjs` 36/36（`a97cb486…`）
-   - JSX：作業區找不到`@babel/parser`（`jsx-syntax.log` `dc52034f…`），改本機頁面驗證——Node內建`http`靜態伺服器（只綁`127.0.0.1`、隨機port、CSP `connect-src 'self'`）＋既有Chrome 158 headless（`--dump-dom`、`--virtual-time-budget=15000`、獨立`--user-data-dir`），驗證後關閉伺服器與瀏覽器並比對440個tracked檔案
-   - 第一次未通過（`jsx-browser-local.log` `7a60a7be…`）：伺服器所有API回503，`index.html`第795行`/api/solutions`非2xx即`setError`，第1424行`if (error) return`改顯示「載入失敗」，導覽列與主標不渲染；另伺服器漏列`.mjs` MIME。Codex先判斷原因為`.mjs`，Claude核對程式後更正（`window.SFExport?.open`不影響渲染）。紀錄中`/api/stats`、`/api/solutions`已被請求，表示App已掛載
-   - 第二次：只有`GET /api/solutions`回200合成空陣列`[]`，其他API維持503，report記`mockedApi`；console無SyntaxError，「政府計畫收錄」「顧問智援」可見（`jsx-browser-local-v2.log` `d403079e…`）
-9. **commit、PR、SYNC**
-   - commit `6d58743`（parent `0de85cc`）：13產品檔＋8證據檔逐一`git add`；commit前比對全部tracked檔案指紋`8d3002c4…`
-   - push指定分支（無`--force`）；Draft PR #328（base main）
-   - SYNC `_handover/CODEX_SYNC_home_redesign_a_2026-12-08.md`（SHA-256 `4fa5aa43…`）另一個commit `ec7b116`：SYNC內需寫實作commit SHA，與實作同一commit會使SHA改變，故分開
-   - Claude從GitHub獨立核對：21檔清單、13產品檔與Claude worktree逐位元組相同、8份證據Hash一致、SYNC內容與證據檔數字一致（accent-400 7處＋定義1處）
-10. **Preview驗收**（PPC）：首頁主視覺、問答示範、真實資料（2,243方案／1,103廠商）、知識庫、找方案（AI方案960筆）、找公司（七法股份有限公司）、選單、方案比較、方案探索、產業策略、資料來源（左側細線中綠）、手機440寬、Tab focus外框皆正常；`/diagnosis.html`永久轉址至方案探索（`vercel.json`）
-11. **merge**：18:03 squash merge→main `1fb927a`（parent `0de85cc`），tree與`ec7b116`相同。正式站分頁標題為「顧問智援｜資服產業資料庫」（未登入檢查）
-12. **驗收中的發現**（皆非PR-A造成）
-    - `sources.html` `<title>🗂️ 資料來源說明</title>`：分頁上emoji與favicon並排，看似兩個圖示；併入PR-B標題統一
-    - `sources.html`載入前顯示寫死數字（見待追蹤首頁問答教學列）
-    - `strategy-guide.html`為孤兒頁、內容與知識庫三分頁相同（見待追蹤未使用頁面列）
-    - 知識庫服務分類、競爭態勢為6月寫死資料（新增待追蹤）
-    - 登入框按鈕仍為Tiffany `#0b9d8d`（`auth-gate.js`寫死，PR-A D9未改）
-    - 未登入時登入框後方為「載入失敗 API error: 401」，被登入框覆蓋，既有行為
-13. **頁面使用判斷**
-    - 使用紀錄只涵蓋動作，瀏覽頁無紀錄（新增待追蹤「頁面瀏覽紀錄」）；「查不到紀錄」不等於「沒有使用」
-    - 改以三項判斷頁面狀態：有無入口、近期有無維護、功能是否被取代。使用中：知識庫、資料來源；孤兒：產業策略；已轉址：診斷
-14. **PR-B範圍定案**：見待追蹤首頁改版列。top bar由原規劃6入口改為4入口＋主按鈕（拿掉「產業策略」，及與主按鈕同連`/manufacturing.html`的「AI方案分析」；手機版由選單內同頁連結到達）
-15. **待辦**：12/9關閉共用密碼（先核准待處理申請）；12/9 PR-B規格（以main `1fb927a`為基準，Claude先套用並跑完測試）；登入框顏色是否併入PR-B；主視覺圖片來源；`kaiser@isd4.biz`身分確認；計量帳`upload_submit`查詢待補跑
-
----
-
-# 2026-12-09
-
-1. **新同仁袁崇惟協作（上午）**
-   - 定位為DBA：資料ETL與資料庫維運，日後為資料庫的維運管理者；PPC為主、崇惟為副，權限分階段開放
-   - 第1階段唯讀角色`sf_readonly`（腳本Project `claude/sql_sf_readonly_role_2026-12-09.sql`，先於本機模擬環境測試）：`login nobypassrls connection limit 3`、`default_transaction_read_only = on`、`statement_timeout = '30s'`；整表SELECT 18張（`solutions`、`cases`、`awards`、`digital_needs`、`gov_registrations`、`company_tax_industry`、`company_cdm_categories`、`company_field_log`、`solution_images`、`solution_reviews`、`solution_status_log`、`program_promotions`、`industry_codes`、`program_sources`、`data_sources`、`platform_profiles`、`source_monitoring_targets`、`source_monitoring_checks`）；`companies`欄位層級授權30欄（排除`contact_email`）；19條RLS SELECT policy（`cases`沿用封存不給看：`confidentiality`為公開或內部可看）
-   - 不授權：`contacts`、`user_roles`、`usage_logs`、`contact_access_logs`、`sf_mcp_*`、`upload_submissions`、`feedback_submissions`、`pm_survey_responses`、`users`、`ask_logs`、`search_logs`；不授權任何VIEW（`companies_with_counts`、`contacts_masked`、`dash_*`非`security_invoker`，會以擁有者身分繞過RLS）
-   - 追加`companies_ro`檢視（`security_invoker = true`，與欄位授權相同30欄）：`sf_readonly`對`companies`做`select *`會因含`contact_email`被拒，改用此檢視。`revoke all ... from anon, authenticated`（Supabase預設會授權前端角色）。正式環境驗證：`sf_readonly` true、`anon`／`authenticated` false。維護：`companies`新增欄位時須同步改檢視並補欄位授權
-   - 原則：最小權限；個資與同仁使用紀錄相關表待有工作需要再開
-   - 12/11（五）會議「資服業者資料庫-開發方向定錨」（世威、崇惟）：決定崇惟時間配置，依SF MVP目標範圍；SF功能（資料庫、顧問上傳、MCP、前端UI）擬以LV1／2／3分級，標示目前目標與各級前後端功能、資料庫要求、崇惟工作量；PPC認為LV1已達成，考慮增列LV4
-   - 崇惟建議`solution-finder` repo改為private，討論中
-2. **PR-B規格**（下午）
-   - 依12/08定案：top bar 4入口（找方案`/`、找公司`/?tab=company`、知識庫、資料來源）＋主按鈕「開始AI分析」（`/manufacturing.html`）；首頁「找方案／找公司」頁內切換（`event.preventDefault()`，Ctrl／⌘／Shift／Alt或非左鍵放行）；`homeTab`初始值讀`URLSearchParams(window.location.search).get("tab")`；知識庫、資料來源入口與AI分析頁主按鈕加`aria-current="page"`；選單「方案探索」→「AI方案分析」；各頁`<title>`改「頁面名稱｜顧問智援」並移除emoji；知識庫大標「顧問智援｜知識庫」；登入框只改3個色碼（`#0b9d8d`→`#D0F46B`底`#081E2A`字、`#087c70`→`#286751`）；`theme.css`新增`--sf-nav-muted: #BECDD0`、`--sf-nav-pill: #102C38`
-   - 入口列顯示寬度由1180px改為1024px（4入口可容納），主按鈕640px以上顯示；待PPC確認
-   - 守門測試：`unified-nav.test.mjs`逐行規則改為允許單行`@media (…) { … }`且內部規則皆以`#global-nav`開頭；`global-nav.test.mjs`、`theme-tokens.test.mjs`新增11項，713→724
-   - 對比：入口文字8.92:1、所在頁與主按鈕13.69:1、登入框連結6.67:1
-   - DEMO（本機渲染，示意資料）：1280／1024／800／440寬、知識庫與資料來源所在頁標示、選單、`/?tab=company`、登入框
-   - Claude驗證：附錄A diff（SHA-256 `3acb1b1c…`）取出套用於乾淨`1fb927a`，附錄B 12檔Hash一致，713→724全過；反向驗證（基準`public/`＋新版3個測試）68項49通過19失敗
-   - 與PR #327：`auth-gate.js`修改位置（PR-B第24、28行，PR #327第144、242行）不重疊
-   - 規格Project `claude/codex_spec_home_redesign_b_2026-12-09.md`（SHA-256 `de9d6984…`）
-3. **Codex執行（逐段送審）**
-   - 預檢第一版退回：①把`origin/main`匯出到暫存資料夾跑測試，該處無`.git`，repo內以`git show <舊commit>`比對的測試（`contact-access-log`、`supabase-read-equivalence`、IAM逐位元組比對）會失敗——Claude於無歷史環境重現為657項、5失敗 ②匯出內容為LF，實際工作目錄因`core.autocrlf=true`為CRLF，演練與實際條件不一致（PR-A失敗原因）
-   - 預檢第二版：`HEAD^{tree}`＝`origin/main^{tree}`＝`7ed54095…`（`ec7b116`與`1fb927a`內容相同）；`git apply --check`直接於工作目錄執行、不加`-c`或`--whitespace`，exit 0；`core.autocrlf=true`，`core.eol`等6項未設定；基準713/713/0/0（`baseline.tap.log` `5e5abbf8…`）；450個tracked檔案前後一致
-   - 建分支與套用：`git switch --no-track -c feat/home-redesign-b-2026-12-09 origin/main`前後比對tracked檔案指紋（`0f2a9190…`）；`git apply`與演練同一指令僅去掉`--check`；12檔轉LF後Hash與附錄B一致；`auth-gate.js` numstat 2／2；diff stat 12檔、178新增、21刪除
-   - 反向驗證：68項、49通過、19失敗，清單與規格一致（`reverse.tap.log` `9a0c8fbb…`）
-   - 修改後測試腳本（724/724、`unified-nav` 36/36）已核准、未執行
-   - 狀態：分支未commit，tracked檔案指紋`f47c7731…`；證據`_handover/evidence/home-redesign-b-2026-12-09/`（`implementation.patch`、`baseline.tap.log`、`reverse.tap.log`）
-4. **待辦**：PR-B修改後測試→本機頁面驗證（1280寬入口列可見、`/?tab=company`選中找公司、800寬入口列隱藏主按鈕可見）→commit→push→Draft PR→SYNC→Preview驗收→merge；入口列寬度1024px確認；共用密碼關閉（原訂12/9，今日未確認執行，先核准待處理申請→`SHARED_PASSWORD_ENABLED=false`→Redeploy→驗證）；12/11定錨會議；`kaiser@isd4.biz`身分確認
-
----
-
-# 2026-12-10
-
-1. **PR-B（首頁改版B）上線**
-   - 修改後測試724/724、`unified-nav` 36/36；本機頁面驗證（Node `http`只綁`127.0.0.1`、`/api/solutions`回合成`[]`、其他`/api/*`回503、Chrome headless）三情境通過：視窗1280（實際1258）入口列可見、800（實際778）入口列隱藏主按鈕可見、`/?tab=company`選中找公司
-   - 入口列顯示寬度1024px：PPC確認沿用
-   - commit `cf8ca0c`（12檔）→push→Draft PR #330→SYNC另開commit `36779010`（SYNC要寫實作commit的SHA，放在同一個commit會改變自己的SHA）；PR共19檔
-   - Claude從GitHub核對：12個產品檔與本機實作逐位元組相同；SYNC `c9f7df3d…`純LF、無本機路徑
-   - Preview驗收9項通過：導覽列、首頁分頁切換、從資料來源頁回找公司、所在頁標示、970／440寬收合、選單「AI方案分析」、分頁標題與知識庫大標、無痕視窗登入框＋登入＋變更密碼、Tab外框。AI分析頁主按鈕只有`aria-current`、無可見樣式（規格驗收說明寫成「有標示」，已更正），維持現狀
-   - squash merge→main `60dfc1a`（tree `799ebacf…`與PR head相同）；正式站導覽列、標題確認
-   - Preview網址被Chrome Safe Browsing標為Dangerous：Vercel自動網址＋登入表單被判定疑似釣魚，PPC先前已確認原因，正式站無標記。Preview Console中`vercel.live`腳本被CSP擋下，為Preview專屬，不影響功能
-2. **AI功能故障修復（#329）**
-   - 正式站「詢問AI」顯示錯誤：`claude-sonnet-4-5`已於2026-11-30停用
-   - 影響：首頁詢問AI、方案比較AI問答（`api/ask.js`）、AI方案分析「產生推薦」（`api/manufacturing-recommend.js`），自11/30起失敗；Haiku 4.5的`api/claude.js`、`api/manufacturing-analyze.js`不受影響
-   - #329（兩檔各1行改`claude-sonnet-5-5`，另一Codex對話完成，Preview先前已驗收）於PR-B正式站部署後merge→main `866aecc`；正式站詢問AI（960筆AI方案提問）、產生推薦（食品製造／品管檢測）恢復
-   - 價格：Sonnet 5.5輸入每百萬token $2、輸出$10（4.5為$3／$15）
-   - 復盤：故障10天才發現——無錯誤通知、模型停用公告未排入檢查，另列P1
-3. **#329造成2項測試失敗**
-   - main `866aecc`：724項、722通過、2失敗（`iam-p2-signup`「P2.1 protected sources byte-match d9f1529」、`iam-p2`「restricted sources match main 2675eb5」），兩者逐位元組比對`api/ask.js`與舊commit
-   - Claude先前只搜尋模型名稱字串，漏了整檔比對的測試；GitHub checks只有Vercel部署，repo無CI
-   - 修正併入C1：比對時明確允許#329那一行（兩個測試各加1行）
-   - PR①（自動審查，另一對話進行）補充說明v1.2：基準改`866aecc`、baseline預期722/2，PR①不改`tests/`（Project `claude/codex_spec_pr_auto_review_pr1_addendum_2026-12-10.md`）
-4. **PR-C範圍與C1規格**
-   - 拆C1／C2／C3（見待追蹤首頁改版列）；PPC原則：盡量接近組長原型，每個區塊須有真實資料
-   - 資料來源：C1全用首頁既有的`/api/solutions`、`/api/stats`（`caseTotal`原本即有回傳，不改API）；C2需多呼叫`/api/cases`；C3用`/api/stats`的`byProgramType`與靜態文字
-   - C1決策G1–G12：入口卡跨在深藍與白色交界；四欄數字即時計算（方案＝`allData.length`、AI方案＝`ai`為true、收錄來源＝`p`去重、案例＝`caseTotal`），取代原「資料庫規模」三格；MCP+寫「唯讀上線」；頁尾只在首頁、只連現有頁面；白底細線與＋號不用萊姆綠；不新增token；`home-queryable-count`運算式原樣保留（既有測試以它抽取）
-   - Claude驗證：基準722/2→套用後731/0；反向驗證（產品檔還原基準）新測試7項全失敗；CRLF工作目錄`git apply`通過、5檔Hash與附錄B一致；本機1280／390寬無水平溢出、入口卡與頁尾點擊行為正確
-   - 手機溢出：合成資料440／390／360寬與正式站440寬皆無溢出，先前截圖為DevTools縮放顯示所致，不處理
-   - 規格SHA-256 `401d1628…`；DEMO桌機、手機（本機渲染、合成資料）
-   - Codex預檢腳本已核准（fetch、`apply --check`、基準測試，log寫在repo外，不建分支），結果待確認
-   - Codex工作目錄目前停在PR①分支`feat/pr-auto-review-2026-12-10`、含該任務2個未追蹤檔，兩個Codex對話共用同一資料夾；C1建分支前決定：A另開`git worktree`資料夾，或B等PR①完成
-5. **待辦**：C1預檢結果→工作位置A／B→建分支套用→測試→本機頁面驗證→commit→push→Draft PR→SYNC→Preview驗收→merge；PR①與C1先merge者會使另一份基準需更新；④取代三格數字列待PPC確認；共用密碼關閉（仍未確認）；12/11金鑰輪替（Redeploy不與PR merge同時）；12/11定錨會議；P1「AI功能故障與測試失敗未被偵測」四項待決定
