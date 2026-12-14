@@ -192,3 +192,36 @@
 | MCP每日明細上限：維護者帳號被擋、上限數字待查 | 後端 | Patrick | Patrick | — | 11/16：以MCP `get_solution`查SOL-1314時回傳「今日查詢明細已達上限（40 筆）」；11/13紀錄為每日明細300筆、`daily_limit`預設300。待查該帳號`sf_mcp_users.daily_limit`設定與計數方式，並決定維護者帳號是否放寬 |
 | 首頁v1後續小修 | 前端 | Codex | Patrick | — | 11/17–18驗收時記錄：①手機切到「找公司」時，主視覺下方保留「試試看」3列高度，空白明顯（可改單列橫向捲動）②左上角logo仍為舊綠色（品牌決定）③手機版儀表板次導覽3列，固定時佔約1/4畫面（可改單列左右滑動）④儀表板頂部深藍色未改 ⑤亮色／暗色模式（v1.1；中性色變數化後接上暗色值；主題偏好「跟隨系統／亮色／暗色」，跟隨系統時監聽`prefers-color-scheme`變化） ⑥（11/19）資料載入中的範例chip為停用狀態但外觀與可點時相同，可比照「AI 搜尋」按鈕加`disabled:opacity-60` ⑦（11/19）找公司候選清單會列出「收錄0筆方案」的公司（例：查「資訊」第一家），點入為空的公司檔案；待決定排除或排到最後 |
 | 忘記密碼自助重設 | 資安 | Patrick | Alex | — | **12/04**：帳號系統上線後同仁可從頭像選單自行變更密碼，但忘記密碼仍須由super以SQL重設（Supabase的recovery信與magic link未啟用，網站沒有重設連結的處理頁）。帳號數增加後再評估。原「使用者自助改密碼功能」已於12/04封存 |
+
+# 2026-12-14
+
+1. **移除三張退場表**（PPC決定，Claude執行，16:58）：`source_monitoring_checks`、`source_monitoring_targets`、`pm_survey_responses`。階段性任務、已不使用；資料已匯出留底；`public`剩30張表，主表筆數不變
+
+<details>
+<summary>詳細：來歷、SQL、確認與驗證、留底位置</summary>
+
+- **對象與移除前筆數**：`public.source_monitoring_checks`（1）、`public.source_monitoring_targets`（4）、`public.pm_survey_responses`（0）
+- **來歷**：`source_monitoring_*`為2026-08-19定期海巡試作（Colab notebook `source_monitor_smebiz_v1`），2026-08-20試跑一次後未再使用；`pm_survey_responses`為PM需求問卷回覆表，未收到資料
+- **起因**：崇惟提出APP／ETL分區時列出8張待分類的表，其中這3張經確認為階段性任務，不進分區，直接退場
+- **執行**：`DROP TABLE public.source_monitoring_checks;`→`DROP TABLE public.source_monitoring_targets;`→`DROP TABLE public.pm_survey_responses;`，未使用`CASCADE`；連同移除index 5個、RLS policy 11條（含`source_monitoring_*`的「allow anon read」2條）
+- **移除前確認**（唯讀查詢）：`source_monitoring_checks.target_id`有foreign key指向`source_monitoring_targets(id)`（`ON DELETE CASCADE`），故先刪`checks`；無view依賴；`public` schema的function內文未提及；正式repo `dsi-data-lab/solution-finder-production`全文無這3張表（無建表migration、無程式碼），不補drop migration
+- **移除後驗證**：3張表與其policy皆為0；`public`剩30張表；`solutions` 2,489、`companies` 1,104、`cases` 115，與移除前相同
+- **留底**：`退場表匯出_20261214.zip`（3個CSV、由系統目錄重建的`structure.sql`、README；PPC保存，不放公開repo）；RLS policy只留名稱，`pm_survey_responses`的條件式含問卷通行碼，未匯出
+- **Supabase端紀錄**：`log_statement=ddl`，3筆`DROP TABLE`可於`postgres_logs`查到（16:57:58～16:58:01，來源`POST /mcp`）；log保留期短，長期軌跡以本檔、Project文件與欄位字典為準
+- **紀錄位置**：Project `claude/紀錄_退場表移除_2026-12-14.md`；Claude Doc「資料庫欄位字典與匯入說明書」新增「異動紀錄」一節
+- **權限**：Claude對資料庫原為唯讀，本次寫入僅限上述3行，PPC當場核准；執行後回到唯讀。查詢用的暫存notebook皆已刪除
+
+</details>
+
+2. **8張表的分類結論**：schema先分`public`、`app`兩個，ETL表留在`public`；5張留`public`、3張已移除（見第1點）
+
+<details>
+<summary>詳細：逐張結論</summary>
+
+- `users`：留`public`、暫不搬——共用密碼尚未退場，之後退場
+- `solution_images`、`solution_reviews`、`solution_status_log`、`company_field_log`：留`public`
+- `pm_survey_responses`、`source_monitoring_checks`、`source_monitoring_targets`：已移除
+
+</details>
+
+3. **待辦**：分區清單更新（`app`要搬的表13→12、ETL清單少2張、補`users`結論）；交接包內的欄位字典Word為舊版；Colab notebook `source_monitor_smebiz_v1`標記封存；確認repo以外是否仍有問卷頁面寫入`pm_survey_responses`
