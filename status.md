@@ -225,3 +225,77 @@
 </details>
 
 3. **待辦**：分區清單更新（`app`要搬的表13→12、ETL清單少2張、補`users`結論）；交接包內的欄位字典Word為舊版；Colab notebook `source_monitor_smebiz_v1`標記封存；確認repo以外是否仍有問卷頁面寫入`pm_survey_responses`
+
+4. **（12/15補記）資料庫與ETL交接包寄交崇惟**：欄位字典、ETL說明、舊程式、Airtable匯出表；主表99欄的規則狀態為已確認46、推測51、缺2
+
+<details>
+<summary>詳細：交接包內容、欄位來歷調查、缺規則處理原則</summary>
+
+- **交接包**：`崇惟交接包_20261214.zip`——`文件/`（資料庫欄位字典與匯入說明書、資料更新ETL說明V3、Codex調查報告`SYNC_data_dictionary_lineage_2026-12-14.md`）、`sf_data_refresh/`（含舊notebook 31支，金鑰已移除）、Airtable匯出CSV 14個（含聯絡人個資，僅交崇惟，不放GitHub）
+- **Airtable匯出與資料庫比對**：方案匯出2,485、資料庫2,489；匯出獨有4筆（`solution_name`空白，遷移時依略過規則未匯入）、資料庫獨有8筆（`SOL-CASE-0001`～`0006`、`SOL-RF-0001`～`0002`）；無`company_id`者兩邊皆219筆
+- **舊欄位來歷**（Codex唯讀調查＋Colab notebook）：`has_award`／`has_certification`由Airtable原值為「是」者轉true；`function_category`由Airtable `industry_category`改名；`original_category`、`target_industry_raw`、`company_vision`三欄未遷移
+- **缺規則的處理原則**（PPC）：缺的先以推測規則填入並標示「推測」——當初由Airtable遷移時亦為推測，屬草創階段；沒有規則可以，但須留存當時的軌跡。字典末新增「軌跡索引」
+- **仍缺**：`solutions.monthly_price`算法、`cases.ai_maturity_stage`階段清單；`SOL-CASE`六筆的建立程式未找到，僅記錄用途（案例反推補建）
+- **資料庫現況**（唯讀查詢）：`solutions`、`companies`、`cases`三張主表無trigger；constraint覆蓋度低
+
+</details>
+
+5. **（12/15補記）APP／ETL分區**（崇惟建議，PPC採納）：schema分`public`與`app`兩個，ETL的表留`public`，暫不另建`etl`；`app`預計搬11張表
+
+<details>
+<summary>詳細：分區規則、app的表、schema盤點</summary>
+
+- **規則**：APP只讀`public`核心表，寫入只經由ETL或核准函式；避不掉的跨區三處——APP讀ETL表、上傳核准（核准函式寫核心表）、APP功能需要改ETL表結構
+- **`app`的11張表**：`user_roles`、`usage_logs`、`ask_logs`、`search_logs`、`contact_access_logs`、`feedback_submissions`、`upload_submissions`、`csp_violations`、`sf_mcp_users`、`sf_mcp_usage`、`sf_mcp_daily_usage`；`upload_submissions`定為APP（核准函式`upload_approve`／`upload_reject`留`public`）
+- **schema盤點**（17:21唯讀查詢，共10個、全部保留）：自建`public`（30張表、6個view、19個function）與`sf_private`（僅function `sf_ranked`，MCP搜尋評分，不在API公開清單；`sf_editor`無USAGE）；Supabase內建8個不動，其中僅`auth`有資料（帳號16個），`storage` 0個bucket、`vault` 0筆
+- **待定**：`sf_private`併入`app`或維持獨立（待崇惟建議）；`app`建立後須加入Supabase API的exposed schemas
+
+</details>
+
+6. **（12/15補記）`sf_editor`權限全開**：PPC決定`public` schema對崇惟的`sf_editor`全開（含`BYPASSRLS`），取代12/09的分階段開放；SQL存Project `claude/sql_sf_editor_full_access_2026-12-14.sql`，執行後驗證`public`各表SELECT／INSERT／UPDATE／DELETE皆已授權
+7. **（12/15補記）開發移至組織repo**：`Pcc329/solution-finder`已凍結，之後於`dsi-data-lab/solution-finder-production`開發；首頁改版C1規格改寫為新repo版（Project `claude/codex_spec_home_redesign_c1_prod_2026-12-14.md`）；排程定為C1→C2→C3全部完成後才處理資料上傳功能
+
+# 2026-12-15
+
+1. **首頁改版C1上線**：`dsi-data-lab/solution-finder-production` PR #1（`7863e04`，入口卡、AI+／GOV+／CASE+／MCP+四欄、頁尾）Preview驗收後merge，main為`022c7b1`（11:17）
+2. **首頁改版C2進入實作**：方案卡只取新創嚴選且有圖片的方案，案例卡只取公開案例，每天輪播3筆；PPC看過DEMO後定案
+
+<details>
+<summary>詳細：規格位置</summary>
+
+- 規格：Project `claude/codex_spec_home_redesign_c2_2026-12-15.md`、`claude/codex_spec_home_redesign_c2_textcards_2026-12-15.md`
+- C3（政府來源卡、MCP區）尚未開始
+
+</details>
+
+3. **顧問智援產品介紹簡報定版**（16頁）：交崇惟依分工協作；另保留崇惟版與PPC原始版，並製作三段融合版（市場風向／產品實力／布局未來）備用
+
+<details>
+<summary>詳細：架構、待補、崇惟簡報檔修復</summary>
+
+- **紀錄**：Project `claude/紀錄_顧問智援簡報_定版_2026-12-15.md`
+- **架構**：封面、產業痛點、資料資產（2,489方案／1,103廠商／115案例／11來源）、護城河三項（資料來源、資料品質、資料評分）、使用者與多元使用、實機畫面、商業模式與收費模式（Free／Plus／Pro）、信任基礎、發展路線（產業圖書館→參考諮詢台→研究智庫→私人顧問）；分工頁僅製作階段使用，對外版移除
+- **待補**：資料資產數字口徑以SQL驗證；資料來源頁顯示2,443筆、新北36筆，與資料庫2,489筆、56筆不一致（頁面最後更新2026-10-19）；綜合評分計算規則文件化；價格與方案內容待定調
+- **用途**：最終給其他院的長官與成員看，作為本院成果展示；報告流程為崇惟先、PPC後
+- **崇惟簡報檔修復**：`ConsulAgent_Strategic_Positioning_V2` PowerPoint開啟時要求修復，原因為投影片母片與備忘稿母片共用同一份`theme1.xml`；新增`theme2.xml`並改指向後通過結構驗證，10頁內容未變
+
+</details>
+
+4. **商業模式與收費**：收費頁加入付費方案一週免費試用；呈現方式採方案橫排的版本比較表，未上線功能標明「規劃中／遠景」；價格須有立論基礎
+
+<details>
+<summary>詳細：會影響開發範圍的四題</summary>
+
+- PPC的判斷：商業模式須先確認，才能回頭估開發範圍
+- 不需整套確認，只需先定四題：①誰付錢（院內轉撥或院外金流）②先賣哪一項（產出顧問簡報／隨身顧問服務／付費使用資料庫，PPC對第三項有保留）③Free／Plus／Pro各自的界線 ④免費試用到期後的處理
+- 不影響開發範圍、可晚定：實際價格數字、簡報比喻、行銷方式
+- 已完成且不受商模影響：個人帳號（IAM）、使用計量（`usage_logs`）；目前位置在「計價」這一關
+- 建議先定第②題，四題皆尚未決定
+
+</details>
+
+5. **網站命名**：組長再提命名議題；另做獨立的「命名討論」簡報，與成果簡報分開
+6. **Airtable每週備份排程評估**：`Pcc329/airtable-backup`的GitHub Actions於12/13執行失敗（401，`AIRTABLE_TOKEN`已失效），10/25～12/06皆成功；最後一份成功備份為12/06（artifact保留至2027-03-06）。建議先下載12/06備份作為最終封存，再停用排程（disable，不刪repo）；**執行與否待確認**
+7. **方案`is_active`欄位**：現況由`solutions.record_status`表示在架狀態（正常1,009、疑似已下架1,234、已下架246，共2,489）；PPC提出新增`is_active`，定義（哪些狀態算active）與實作方式（generated column或一般欄位）**待確認**
+8. **稅籍資服業者母體**：PPC考慮將12/2整理的稅籍母體資料加入SF以擴大資料池，尚在評估是否匯入與對資料庫的影響，併同崇惟建議的SQL驗證
+9. **待辦**：C2實作與驗收、C3；簡報待補項目；商業模式四題；Airtable備份排程處置；`is_active`定義；分區清單更新（12/14待辦延續）
