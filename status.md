@@ -442,7 +442,8 @@
 2. **`companies`新增`tax_code_2`、`tax_code_3`、`tax_code_4`**（稅籍第2～4個行業代號）：與崇惟討論後放進`companies`、不另開表，資料取自`company_tax_industry`
 3. **`companies`新增`tax_address`、`hq_tax_id`**（稅籍登記地址、總機構統一編號）：以12/2稅籍62/63名單比對，1,104家中比對到447家；447家皆為總機構，`hq_tax_id`目前全為NULL，PPC決定先建欄位，待稅籍完整檔補
 4. **`companies`新增`org_type`、`uses_invoice`**（組織別、使用統一發票）：同一份名單比對447家；`org_type`沿用稅籍原文＋check清單，`uses_invoice`為boolean
-5. **`registry_companies`建表**（12/16規格，PPC 10:46執行）：目前0筆，CSV尚未匯入；第3、4項改為不經此表、直接以`values`清單回填
+5. **`companies`新增`district`**（行政區）：由`tax_address`解析，登記縣市與`city`相同者寫入428家，涵蓋69個行政區；`city`空白10家、登記縣市與`city`不同9家不寫入
+6. **`registry_companies`建表**（12/16規格，PPC 10:46執行）：目前0筆，CSV尚未匯入；第3、4項改為不經此表、直接以`values`清單回填
 
 <details>
 <summary>詳細：SQL檔、驗證結果、欄位定義</summary>
@@ -466,8 +467,14 @@
   - 未比對的657家不依名稱推測組織別（推測值與稅籍來源值無法區分）
 - **名稱差異**：比對到的447家中13家SF名稱與稅籍不同，多為省略「股份有限公司」；名稱完全不同者如博智雲端→稅籍「微拓科技」、台灣萬事達金流→「均鼎科技」、艾波蘿網站設計→「赤兔數碼」。地址以統編比對，不受影響；名稱是否更新未決定
 - **執行方式**：DDL皆由PPC於SQL Editor執行；加欄位未觸發RLS對話框（`companies`已開RLS，RLS管列不管欄）。`sf_readonly`、`sf_editor`為整表授權，新欄位自動可讀；`anon`／`authenticated`是否可讀新欄位未查
+- **`district`**：SQL Project `claude/sql_companies_district_2026-12-17.sql`
+  - 解析規則：去除空白（含全形）→前3字為縣市→市取到第一個「區」、縣取到第一個「鄉／鎮／市」（避免「前鎮區」「平鎮區」「新市區」被截斷）；以62/63名單18,091筆地址驗證，解析出303個行政區，失敗1筆（地址未寫行政區）
+  - `district text`，check `district ~ '^.{1,4}[區鄉鎮市]$'`；update加條件`c.city = v.city`，縣市不一致不寫
+  - 只存區名，須搭配`city`讀（東區、西區、北區跨縣市重名）
+  - 驗證：有區428、無區676、縣市不一致0、（縣市,區）組合69個；本機模擬並確認「大安」（缺「區」）會被check擋下
+  - 執行前`companies`只有`region`（北部683、中部138、南部108、東部6、其他1、NULL 168）與`city`（NULL 169）兩個地區欄位
 - **SC表欄位APP使用對照**：Project `claude/盤點_SC表欄位APP使用對照_2026-12-17.md`（基準commit `1f0d451`，逐欄對照網站API、MCP、儀表板、上傳）
 
 </details>
 
-6. **待辦**：稅籍完整檔（`BGMOPEN1.csv`）比對其餘657家的`tax_address`、`hq_tax_id`、`org_type`、`uses_invoice`，及255家的`tax_code`；欄位字典補登今日7欄；ETL更新稅籍代號時`company_tax_industry`與`companies.tax_code_2～4`兩邊同步寫入；`registry_companies`匯入CSV（母體用途）；13家名稱差異確認；`cases.provider_linked_company_id`無FK待評估
+7. **待辦**：稅籍完整檔（`BGMOPEN1.csv`）比對其餘657家的`tax_address`、`hq_tax_id`、`org_type`、`uses_invoice`、`district`，及255家的`tax_code`；`city`空白10家是否以稅籍地址補`city`／`region`；欄位字典補登今日8欄；ETL更新稅籍代號時`company_tax_industry`與`companies.tax_code_2～4`兩邊同步寫入；`registry_companies`匯入CSV（母體用途）；13家名稱差異確認；`cases.provider_linked_company_id`無FK待評估
