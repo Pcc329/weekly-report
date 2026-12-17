@@ -299,3 +299,39 @@
 7. **方案`is_active`欄位**：現況由`solutions.record_status`表示在架狀態（正常1,009、疑似已下架1,234、已下架246，共2,489）；PPC提出新增`is_active`，定義（哪些狀態算active）與實作方式（generated column或一般欄位）**待確認**
 8. **稅籍資服業者母體**：PPC考慮將12/2整理的稅籍母體資料加入SF以擴大資料池，尚在評估是否匯入與對資料庫的影響，併同崇惟建議的SQL驗證
 9. **待辦**：C2實作與驗收、C3；簡報待補項目；商業模式四題；Airtable備份排程處置；`is_active`定義；分區清單更新（12/14待辦延續）
+
+# 2026-12-17
+
+1. **`sf_readonly`讀取全開**：崇惟以`sf_readonly`執行`select * from companies`被拒（09:50～10:01共11次permission denied）——原因為12/09欄位層級授權排除`contact_email`，`select *`含該欄即整句失敗；另有18張表刻意未授權。PPC決定`sf_readonly`改為可讀`public`全部表
+2. **`companies`新增`tax_code_2`、`tax_code_3`、`tax_code_4`**（稅籍第2～4個行業代號）：與崇惟討論後放進`companies`、不另開表，資料取自`company_tax_industry`
+3. **`companies`新增`tax_address`、`hq_tax_id`**（稅籍登記地址、總機構統一編號）：以12/2稅籍62/63名單比對，1,104家中比對到447家；447家皆為總機構，`hq_tax_id`目前全為NULL，PPC決定先建欄位，待稅籍完整檔補
+4. **`companies`新增`org_type`、`uses_invoice`**（組織別、使用統一發票）：同一份名單比對447家；`org_type`沿用稅籍原文＋check清單，`uses_invoice`為boolean
+5. **`registry_companies`建表**（12/16規格，PPC 10:46執行）：目前0筆，CSV尚未匯入；第3、4項改為不經此表、直接以`values`清單回填
+
+<details>
+<summary>詳細：SQL檔、驗證結果、欄位定義</summary>
+
+- **`sf_readonly`**：SQL Project `claude/sql_sf_readonly_full_read_2026-12-17.sql`；驗證：讀不到0、可寫入0、物件總數36、`rolbypassrls` true、角色設定`default_transaction_read_only=on`、`statement_timeout=30s`。`csp_violations`原本未分類（無個資），一併開放讀取
+- **`tax_code_2～4`**：SQL Project `claude/sql_companies_tax_code_234_2026-12-17.sql`；執行前快照：companies 1,104、有第1碼849、明細第2／3／4碼707／495／325（`company_tax_industry`合計2,376列，與10/02一致）；執行後與明細不一致0
+  - NULL組成：A類不在1/30稅籍名冊255家，三欄全空；B類在名冊849家，第2／3／4碼空值142／354／524（登記1／2／3／4個代號的家數為142／212／170／325）
+  - 255家原因：1/30名冊為依行業代號篩選的版本，非全體營業人。特徵：有方案138（前台可見126）、只是案例導入企業54、能量登錄27、皆無41；組織型態以股份有限公司170、有限公司66為主；統編格式異常1（`111800717`）
+- **`tax_address`、`hq_tax_id`**：SQL Project `claude/sql_companies_tax_address_2026-12-17.sql`（取代同日`sql_companies_hq_tax_address_2026-12-17.sql`，後者需先匯入`registry_companies`，未執行）
+  - 資料：`資服業者母體名單_稅籍主業6263_20261202.xlsx`工作表「名單_20261202」18,091筆（總機構17,763、分支328）；統編以文字保存，開頭0未遺失
+  - `hq_tax_id text check (hq_tax_id ~ '^[0-9]{8}$')`＋索引`companies_hq_tax_id_idx`；`tax_address text`
+  - 判讀規則（寫入`comment on column`）：`tax_address`有值且`hq_tax_id` NULL＝總機構；兩欄皆有值＝分支機構；兩欄皆NULL＝尚未比對到稅籍
+  - 驗證：有地址447、無地址657、分支機構0；本機以SF實際1,104個統編模擬，並確認空字串寫入`hq_tax_id`會被check擋下
+  - 反向關係：SF有11家公司底下掛有62/63分支機構共20間（遠傳7、中華電信3、凌群2，其餘各1）；此關係由稅籍名單查詢，不寫入`companies`
+  - `tax_address`（登記地）與`city`／`region`（營運據點）分開存放：447家中9家縣市不同、10家`city`為空
+- **`org_type`、`uses_invoice`**：SQL Project `claude/sql_companies_org_type_invoice_2026-12-17.sql`（取代只含組織別的版本）
+  - `org_type text`，check清單11值：獨資、合夥、有限合夥、無限公司、有限公司、兩合公司、股份有限公司、本國公司設立之分公司、外國公司在台之分公司、合作社、其他；其中無限公司、兩合公司依公司法補上，62/63名單中未出現
+  - 62/63名單分布：有限公司9,442、股份有限公司5,556、獨資2,077、外國公司在台之分公司403、其他393、合夥122、本國公司設立之分公司94、合作社2、有限合夥2
+  - `uses_invoice boolean`：稅籍Y→true、N→false；62/63名單Y 17,714、N 377
+  - 驗證：股份有限公司364、有限公司81、獨資1、外國公司在台之分公司1，447家皆使用統一發票；NULL 657
+  - 未比對的657家不依名稱推測組織別（推測值與稅籍來源值無法區分）
+- **名稱差異**：比對到的447家中13家SF名稱與稅籍不同，多為省略「股份有限公司」；名稱完全不同者如博智雲端→稅籍「微拓科技」、台灣萬事達金流→「均鼎科技」、艾波蘿網站設計→「赤兔數碼」。地址以統編比對，不受影響；名稱是否更新未決定
+- **執行方式**：DDL皆由PPC於SQL Editor執行；加欄位未觸發RLS對話框（`companies`已開RLS，RLS管列不管欄）。`sf_readonly`、`sf_editor`為整表授權，新欄位自動可讀；`anon`／`authenticated`是否可讀新欄位未查
+- **SC表欄位APP使用對照**：Project `claude/盤點_SC表欄位APP使用對照_2026-12-17.md`（基準commit `1f0d451`，逐欄對照網站API、MCP、儀表板、上傳）
+
+</details>
+
+6. **待辦**：稅籍完整檔（`BGMOPEN1.csv`）比對其餘657家的`tax_address`、`hq_tax_id`、`org_type`、`uses_invoice`，及255家的`tax_code`；欄位字典補登今日7欄；ETL更新稅籍代號時`company_tax_industry`與`companies.tax_code_2～4`兩邊同步寫入；`registry_companies`匯入CSV（母體用途）；13家名稱差異確認；`cases.provider_linked_company_id`無FK待評估
