@@ -481,4 +481,4 @@
 
 </details>
 
-9. **待辦**：崇惟寫入後以17:57快照比對筆數；`companies.is_active`寫入依據與來源（稅籍完整檔「營業中」名單、商工登記公司狀態）；稅籍完整檔（`BGMOPEN1.csv`）比對其餘657家的`tax_address`、`hq_tax_id`、`org_type`、`uses_invoice`、`district`，及255家的`tax_code`；`city`空白10家是否以稅籍地址補`city`／`region`；欄位字典補登今日9欄；ETL更新稅籍代號時`company_tax_industry`與`companies.tax_code_2～4`兩邊同步寫入；`registry_companies`匯入CSV（母體用途）；13家名稱差異確認；`cases.provider_linked_company_id`無FK待評估
+9. **待辦**：崇惟寫入後以17:57快照比對筆數（18:02已通知崇惟開始寫入）；OneDrive資料夾內備份檔（12/01起）皆顯示同步中，雲端同步狀態待確認；`companies.is_active`寫入依據與來源（稅籍完整檔「營業中」名單、商工登記公司狀態）；稅籍完整檔（`BGMOPEN1.csv`）比對其餘657家的`tax_address`、`hq_tax_id`、`org_type`、`uses_invoice`、`district`，及255家的`tax_code`；`city`空白10家是否以稅籍地址補`city`／`region`；欄位字典補登今日9欄；ETL更新稅籍代號時`company_tax_industry`與`companies.tax_code_2～4`兩邊同步寫入；`registry_companies`匯入CSV（母體用途）；13家名稱差異確認；`cases.provider_linked_company_id`無FK待評估
