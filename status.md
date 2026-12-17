@@ -444,7 +444,8 @@
 4. **`companies`新增`org_type`、`uses_invoice`**（組織別、使用統一發票）：同一份名單比對447家；`org_type`沿用稅籍原文＋check清單，`uses_invoice`為boolean
 5. **`companies`新增`district`**（行政區）：由`tax_address`解析，登記縣市與`city`相同者寫入428家，涵蓋69個行政區；`city`空白10家、登記縣市與`city`不同9家不寫入
 6. **`companies`新增`is_active`**（營業中）：PPC定案只新增欄位、忠實記錄——`boolean`、可為NULL、不設default、不回填、不由`company_status`推算；true＝經確認營業中、false＝經確認未營業、NULL＝尚未確認；取代12/16建議的generated版本
-7. **`registry_companies`建表**（12/16規格，PPC 10:46執行）：目前0筆，CSV尚未匯入；第3、4項改為不經此表、直接以`values`清單回填
+7. **寫入前備份**（崇惟寫入資料前，17:55）：`backup_20261217.sql` 7.22 MB，結尾標記1，`CREATE TABLE` 71（其中`public` 31）；17:57寫入前筆數快照：`solutions` 2,493、`companies` 1,104、`cases` 115、`registry_companies` 0、`contacts` 677、`company_tax_industry` 2,376
+8. **`registry_companies`建表**（12/16規格，PPC 10:46執行）：目前0筆，CSV尚未匯入；第3、4項改為不經此表、直接以`values`清單回填
 
 <details>
 <summary>詳細：SQL檔、驗證結果、欄位定義</summary>
@@ -475,8 +476,9 @@
   - 驗證：有區428、無區676、縣市不一致0、（縣市,區）組合69個；本機模擬並確認「大安」（缺「區」）會被check擋下
   - 執行前`companies`只有`region`（北部683、中部138、南部108、東部6、其他1、NULL 168）與`city`（NULL 169）兩個地區欄位
 - **`companies.is_active`**：SQL Project `claude/sql_companies_is_active_2026-12-17.sql`；驗證：`boolean`、`is_nullable=YES`、`column_default` NULL、`is_generated=NEVER`、有欄位說明；分布NULL 1,104。與`solutions.is_active`（`not null default false`）刻意不同：公司狀態未查證前不下判斷；寫入時建議同步記錄來源與日期（`company_field_log`）
+- **備份**：pg_dump 17（pooler `aws-0-ap-northeast-1.pooler.supabase.com:5432`），輸出`$env:USERPROFILE\backup_20261217.sql`；大小對照11/20 6.91、11/27 6.97、12/01 6.99 MB；`^CREATE TABLE`共71張含Supabase內建schema（`auth`、`storage`、`realtime`等），`public`為31張（12/14移除3張後30＋`registry_companies`）；12/01記錄的32張為不同計數口徑；`is_active boolean|district text|tax_address text`比對5處（`companies`、`solutions`、`user_roles`的`is_active`＋`district`＋`tax_address`），確認含今日新欄位。本次密碼寫在連線字串內，備份後自PSReadLine歷史檔移除含密碼的行
 - **SC表欄位APP使用對照**：Project `claude/盤點_SC表欄位APP使用對照_2026-12-17.md`（基準commit `1f0d451`，逐欄對照網站API、MCP、儀表板、上傳）
 
 </details>
 
-8. **待辦**：`companies.is_active`寫入依據與來源（稅籍完整檔「營業中」名單、商工登記公司狀態）；稅籍完整檔（`BGMOPEN1.csv`）比對其餘657家的`tax_address`、`hq_tax_id`、`org_type`、`uses_invoice`、`district`，及255家的`tax_code`；`city`空白10家是否以稅籍地址補`city`／`region`；欄位字典補登今日9欄；ETL更新稅籍代號時`company_tax_industry`與`companies.tax_code_2～4`兩邊同步寫入；`registry_companies`匯入CSV（母體用途）；13家名稱差異確認；`cases.provider_linked_company_id`無FK待評估
+9. **待辦**：崇惟寫入後以17:57快照比對筆數；`companies.is_active`寫入依據與來源（稅籍完整檔「營業中」名單、商工登記公司狀態）；稅籍完整檔（`BGMOPEN1.csv`）比對其餘657家的`tax_address`、`hq_tax_id`、`org_type`、`uses_invoice`、`district`，及255家的`tax_code`；`city`空白10家是否以稅籍地址補`city`／`region`；欄位字典補登今日9欄；ETL更新稅籍代號時`company_tax_industry`與`companies.tax_code_2～4`兩邊同步寫入；`registry_companies`匯入CSV（母體用途）；13家名稱差異確認；`cases.provider_linked_company_id`無FK待評估
