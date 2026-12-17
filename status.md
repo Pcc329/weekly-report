@@ -323,9 +323,9 @@
 - 上線時全部方案為false（含`record_status`為正常者），不回填；前台可見範圍仍用`record_status not like '已下架%'`，前台、API、MCP目前皆未讀此欄位
 - SQL：Project `claude/sql_solutions_is_active_2026-12-15.sql`（12/16改版；本機PostgreSQL 16沙盒以6筆假資料演練）；步驟0快照、步驟1 `add column`＋`comment on column`、步驟2驗證
 - 驗證：`boolean`、`is_nullable=NO`、`column_default=false`、`is_generated=NEVER`；09:56分布為false 2,489，無true、無NULL
-- **筆數差異**：步驟0快照（09:54）`solutions` 2,493，驗證時（09:56）2,489，兩分鐘內少4筆；`add column`不刪資料，與本次無關。同時段`sf_editor`有DBeaver連線（`pg_stat_activity`：SQLEditor 01:54:26 UTC起、最後動作01:55:16 UTC）；Postgres未記錄DELETE語句，原因待崇惟說明。12/17 11:56查詢`solutions`為2,493（`is_active` true 60、false 2,433）
+- **筆數差異**：步驟0快照（09:54）`solutions` 2,493，驗證時（09:56）2,489，兩分鐘內少4筆；`add column`不刪資料，與本次無關。同時段`sf_editor`有DBeaver連線（`pg_stat_activity`：SQLEditor 01:54:26 UTC起、最後動作01:55:16 UTC）；Postgres未記錄DELETE語句，增減原因未查明。12/17 11:56查詢`solutions`為2,493（`is_active` true 60、false 2,433）
 - 選用防呆（未決定）：`chk_active_not_delisted`——已下架方案不能打勾
-- **待**：誰可以打勾、依什麼標準打勾；4筆增減的紀錄（哪些`solution_id`、執行的SQL）；欄位字典「異動紀錄」補一筆
+- **待**：與崇惟討論誰可以打勾、依什麼標準打勾；一起確認4筆增減的原因（`solution_id`與對應SQL）；欄位字典「異動紀錄」補一筆
 
 </details>
 
@@ -353,7 +353,7 @@
 - **保留**：`airtable_rec_id`（API仍以它作為前台方案id）；`ai_label_v2`、`ai_label_basis`（10/21～23工業館＋商服專區逐筆複核419筆，view以`coalesce(ai_label_v2, has_ai)`使用）；`b05_matched`（稅籍比對，之後還會再跑）；`logo_checked_at`、`logo_source`；`company_name_en`（85筆）；`contact_email`（490筆，個資，不屬瘦身範圍）
 - **刪除流程**：被view引用的欄位直接`drop column`會報錯；須在同一交易內drop view→drop column→重建view→補回授權與`security_invoker`等設定
 - **根因**：migration檔從8/26才開始，之前的欄位直接在SQL Editor／Colab建立，GitHub無紀錄；之後新增欄位一律寫`comment on column`並走migration
-- **待**：PPC執行追溯SQL四段；崇惟確認ETL未使用上述6欄；確認Airtable匯出表含`cb_*`；其他表盤點SQL未執行
+- **待**：PPC執行追溯SQL四段；與崇惟確認ETL是否使用上述6欄；確認Airtable匯出表含`cb_*`；其他表盤點SQL未執行
 
 </details>
 
@@ -370,7 +370,7 @@
 - **程式**：`python3 registry_update.py --prev <上一版>/BGMOPEN1.csv --new <新版>/BGMOPEN1.csv --out <輸出資料夾>`；`summary_<日期>.json`的`identity_ok`為false時自動停止、不得匯入；以模擬資料測7種情況通過，尚未用1/30、12/2原始檔實跑
 - **母體表設計**：獨立於`companies`、不進前台（RLS開、無policy、收回`anon`／`authenticated`）；統編為唯一比對鍵（1/30到12/2間134家改名）；更新時不在名單者`registry_status`改「已不在名單」，不delete
 - **同步資料庫（草案，未執行）**：新版先進暫存表`registry_companies_stage`，以統編upsert
-- **交付崇惟**：信件草稿（精簡版）只附原始資料來源連結，請崇惟自行下載篩選、回報檔案日期、篩選筆數、與SF公司重疊家數，作為獨立驗證
+- **提供崇惟**：信件草稿（精簡版）只附原始資料來源連結，由崇惟下載篩選，彼此對照檔案日期、篩選筆數、與SF公司重疊家數，作為獨立驗證
 - **教訓**：原始檔第2列為資料日期不是資料，12/2第一次漏跳少算1筆；「家」與「筆」不混用（含分支為筆、只算總機構為家）
 - **組長判定標準（N待確認）**：首位（主業）為J582／62／63者18,779家（62：8,248、63：9,552、582：979）；前2項內27,609、前3項內32,837、4項內35,286；首位以外屬兼營資服16,507家。示意圖`資服業判定_疊層圓_2026-12-16.png`（圓大小未依家數等比例）
 - **補資料策略**：以統編為鍵、覆蓋率優先——先抽樣200個統編（依資本額分層）測各來源命中率，先用開放資料與API（商工登記GCIS、公開資訊觀測站），官網爬取只做優先的小群；104等人力銀行服務條款多禁止爬取，不採用
@@ -434,7 +434,7 @@
 
 </details>
 
-11. **待辦**：`is_active`打勾規則與4筆增減紀錄；瘦身追溯SQL四段與崇惟ETL確認；`companies`營業狀態欄位是否實作；母體N值與匯入範圍；搜尋排序四項待決；收費機制待組長／主任定案；Promptfoo／SBOM待問組長四題並與崇惟同步；下次會議討論資料來源（現有＋新加）；上傳功能復工（PR #327去向、填寫格式v1）；分區清單更新（12/14待辦延續）
+11. **待辦**：與崇惟討論`is_active`打勾規則、確認4筆增減原因；瘦身追溯SQL四段、與崇惟確認ETL用途；`companies`營業狀態欄位是否實作；母體N值與匯入範圍；搜尋排序四項待決；收費機制待組長／主任定案；Promptfoo／SBOM待問組長四題並與崇惟同步；下次會議討論資料來源（現有＋新加）；上傳功能復工（PR #327去向、填寫格式v1）；分區清單更新（12/14待辦延續）
 
 # 2026-12-17
 
