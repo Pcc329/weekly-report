@@ -27,13 +27,14 @@
 | 首頁問答教學PR-2／PR-3 | 前端 | Codex | Patrick | — | PR-2：導覽列直接攤開7頁、預留登入位置；首頁下方原統計列（2,251／1,103／2）與新膠囊數字重複，一併整理。PR-3：資料來源區塊、「換你問問看」；`sources.html`數字寫死且過期（總數2,443、新北36、臺灣雲市集1,226，資料庫為2,489／56／1,222），PR-1新增兩個連到該頁的入口後落差明顯，改即時讀取 **11/26**：導覽列改為右上角統一選單（漢堡＋頭像，含帳號區與4個功能連結，PR #323），不採「攤開7頁」；首頁問答示範3組加淡色底與「問答1／2／3」小標，併入PR #323。PR-2剩餘：首頁統計列與膠囊數字重複的整理 **11/27**：PR #323 Preview驗收通過、併入#319分支（隨切換日上線） **12/08**：PR #328 Preview確認`sources.html`在`/api/stats`回應前先顯示寫死數字（總數2,443、臺灣雲市集1,226、農業AI館9），回應後才換成即時值（2,243、1,031、0）；截到載入前畫面會得到過期數字。擬改為載入前顯示「—」，未排程 |
 | ~~12/8~~ 12/9關閉共用密碼 | 資安 | Patrick | — | ~~12/8（一）~~ 12/9（三） | Vercel環境變數`SHARED_PASSWORD_ENABLED`（Config類型，非Secret）改為`false`→Redeploy→確認登入頁「使用共用密碼登入」消失。`_lib/auth.js`的`requireAuth`以`identity?.method === 'shared' && sharedLoginEnabled()`判斷，開關關閉後已登入的共用密碼session也會被拒絕；`sharedLoginEnabled()`為`=== 'true'`嚴格比對，值錯誤時預設關閉 **12/07**：原寫「12/8（一）」星期有誤（12/8為週二）。同日三次調整：先決定並行、不主動關（帳號數少）→改為條件式（啟用12個或跨中心試行前）→定案12/9（三）關閉。理由：12/01通知信已公告並行一週；共用密碼可用期間沒有申請誘因。12/07寄全員通知信。當天步驟：先核准待處理申請→`false`→Redeploy→驗證共用密碼無法登入、個人帳號可登入；異常時改回`true`再Redeploy **12/10**：`usage_logs`近7天`user` 19次、`shared` 0次 **12/11**：尚未關閉（正式站登入框仍顯示「使用共用密碼登入」），新日期待定 |
 | 同仁帳號申請與核准 | 專案管理 | Patrick | — | ~~12/8前~~ 12/9前 | 12/01通知信寄出（12人，另以回信補充密碼字元規則）；待核准清單：`select email, note, created_at from public.user_roles where signup_source = 'self' and approved_at is null and is_active = false`；核准：`update public.user_roles set is_active = true where email = ... and signup_source = 'self' and approved_at is null returning email, is_active, approved_at`。12/01核准1人（`approved_at` 09:17:37 UTC）。12/01晚間：至維（申請信箱`juliushuang@isd4.biz`）、永強確認皆已啟用 **12/07**：`user_roles`啟用7個（super建立4：patchang、lee8、carrie、dustinwei；自行申請3：juliushuang、kyc、angietsao，angietsao核准於12/04 08:29:02 UTC），待核准0（`where is_active = false and approved_at is null`）；尚未申請6人。Auth清單`Last sign in`為空：kyc、dustinwei、angietsao |
-| 主任交辦：~~MIC資服調查議題分群（拓展海外先行）~~ 12/02改為資服業者母體更新與盤點 | 專案管理 | Patrick | Carrie | ~~12/3會議；12/7 v0~~ 12/3交付（已寄出） | 11/30規劃草案v0（PDF 5頁）與信件寄出；12/01兩年原始資料於本機去識別化、2026樣本海外四分群（見當日）。**待**：下載data.gov.tw「公司登記（依營業項目別）－國際貿易業」（dataset 45647），與稅籍62/63主業17,135家比對（定義D3），於本機以MIC Q11計算precision／recall **12/02**：主任指示先觀望（MIC也在整理業者資料並討論細分類），議題分群、D3比對、12/7 v0暫緩。改做稅籍更新（17,135→18,091筆，總機構17,763家）、盤點與範圍口徑四選項，產出Excel名單、報告、簡報（見當日）。**待**：12/3寄出；分類架構確定後再銜接 **12/03**：已書面交付（手機閱讀版、完整簡報），並以選擇題請示三件事。**待**：主任回覆 |
-| ~~色彩主題（多主題切換）~~ ~~首頁改版v2：組長原型版面＋5款色彩主題（含暗色）＋中段區塊~~ 首頁改版A＋B＋C：A 色系＋主視覺＋名稱標誌（12/08上線）、B top bar、C 首頁區塊＋頁尾；多主題切換延後 | 前端 | Codex | Patrick | ~~12/28起（排在PM資料上傳MVP之後）~~ 12/08起：A 12/08上線、B 12/10上線、C1規格12/10 | 11/23 PPC提出多色版型；DEMO三主題（晨光青＝現行、夜航＝深色、公務藍）於設計畫布。切換原理為替換CSS token；工作量在於`index.html`大量Tailwind寫死色（`bg-white`、`text-slate-800`等）需先改token、各主題對比度檢查、驗收量×主題數。建議先做淺色＋深色（依系統設定），第三主題待需求確認；排在IAM之後 **12/04**：組長12/3以信件提供ConsulAgent原型（GPT產出，深藍＋萊姆綠，7頁籤、資料皆示意）。Claude以現行首頁實作DEMO（本機渲染後轉靜態頁，私人頁面）：①主視覺左文右圖兩欄、標題字級加大、膠囊按鈕、問答區獨立淺色區塊 ②5款主題：深藍萊姆（預設）、Tiffany、專業藍、琥珀、暗色，切換鈕放在右上角選單「外觀主題」，5款文字對比皆達WCAG AA；暗色以Tailwind `slate`／`white`對應CSS變數整組反轉 ③中段6區塊：AI+／GOV+／CASE+／MCP+四欄、關於資料庫、找方案（3筆真實方案）、政府計畫來源（資料庫即時筆數）、導入案例（3則案例文件）、MCP串接。範圍限首頁，不新增原型的訂閱方案、研究智庫等頁籤。現行Tiffany的focus外框對比1.99:1（低於3:1），改版時一併修正。12/3「只換色」規格`codex_spec_consul_theme_2026-12-03.md`未執行，改併入本項。拆分與估計：A 版面＋組長色系1～2天、B 4款亮色主題＋切換約1天、D 中段區塊1～2天、C 暗色4～6天（首頁灰白色class 330個＋狀態色166個；其他6頁`<style>`內寫死色碼約440個，知識庫圖表另計）。待決定：預設主題、暗色開放時機（8頁完成才開放／先開放首頁）、主題記在瀏覽器或帳號、主視覺與人物圖沿用原型或另製、是否加「跟隨系統」 **12/08**：PPC決定上傳MVP暫停、改做本項（理由見當日）。A於12/08上線：PR #328（實作`6d58743`、SYNC `ec7b116`）squash→main `1fb927a`；規格Project `claude/codex_spec_home_redesign_a_2026-12-08.md` v3（D1～D12）。範圍與細節見當日。**PR-B範圍定案**：top bar 4入口（找方案`/`、找公司`/?tab=company`、知識庫、資料來源）＋主按鈕「開始AI分析」（`/manufacturing.html`）；各頁`<title>`統一為「頁面名稱｜顧問智援」並移除emoji；知識庫頁大標改新名稱；選單「方案探索」改「AI方案分析」；調整3項守門測試與`theme.css`的`@media`；導覽列標誌不加框。待決定：登入框（`auth-gate.js`）按鈕仍為Tiffany `#0b9d8d`，是否併入PR-B只改顏色。**PR-C**：三格卡疊壓、關於（圖片空框）、AI+／GOV+／CASE+／MCP+、精選方案、GOV來源索引、案例、MCP、產業策略、深色CTA、頁尾。主視覺圖片來源待確認 **12/09**：PR-B規格Project `claude/codex_spec_home_redesign_b_2026-12-09.md`（基準`1fb927a`，測試713→724）；入口列顯示寬度由1180px改為1024px（4個入口即可容納，待PPC確認）。Codex已完成預檢、建分支`feat/home-redesign-b-2026-12-09`並套用、反向驗證（68／49／19）；修改後測試已核准未執行，工作目錄未commit，細節見當日 **12/10**：PR-B上線（#330 squash→main `60dfc1a`，tree與PR head `36779010`相同），Preview驗收9項通過、正式站確認。PR-C拆三個PR：C1（②入口卡、④AI+／GOV+／CASE+／MCP+、⑪頁尾、資料來源頁大標去emoji）、C2（⑤方案卡、⑦案例卡）、C3（⑥來源卡、⑧MCP），每個區塊須有真實資料、不新增Vercel Function；現有問答示範、熱門篩選、主題區保留。C1規格Project `claude/codex_spec_home_redesign_c1_2026-12-10.md`（基準`866aecc`，附錄A `4855f42c…`，722/2→731/0）；④取代原「資料庫規模」三格，待PPC確認。Codex預檢已核准、結果待確認；Codex工作目錄被PR①分支佔用，C1工作位置（另開worktree或依序）待定。手機右側溢出12/10量測無溢出，不處理；AI分析頁主按鈕維持只有`aria-current`，細節見當日 |
-| 新同仁袁崇惟協作：資料庫唯讀權限與分階段開放 | 專案管理 | Patrick | 世威 | 12/11會議 | **12/09**：定位為DBA（資料ETL、資料庫維運），PPC為主、崇惟為副；發現規則疑義時由PPC說明院內業務邏輯後討論定案。第1階段唯讀角色`sf_readonly`與`companies_ro`檢視已建立（腳本Project `claude/sql_sf_readonly_role_2026-12-09.sql`，細節見當日）。個資與同仁使用紀錄相關表維持關閉，依工作需要再開。12/11（五）「資服業者資料庫-開發方向定錨」會議（世威、崇惟）：決定崇惟的時間配置，以SF MVP目標範圍為依據；SF功能（資料庫、顧問上傳、MCP、前端UI）擬以LV1／2／3分級呈現目前目標，PPC認為LV1已達成、考慮增列LV4。崇惟建議`solution-finder` repo改為private，討論中 **12/10**：ETL初盤交付——Drive「Colab Notebooks」以`yvic@isd4.biz`分享（加註者、一般存取權限制），子資料夾「使用說明」放作業說明（docx）與資產盤點表（xlsx，144個notebook歸91組）；崇惟先填「寫入」49組 **12/11**：定錨會議——建GitHub組織`dsi-data-lab`、不買GitHub Team；崇惟可取得完整資料庫備份；寫入權限另建`sf_editor`（SQL Project `claude/sql_sf_editor_role_2026-12-11.sql`），已交崇惟執行，**待**驗證結果；週備份自動化、每日海巡交崇惟（海巡教學製作中）；解耦順序：資料合約層→規則收斂→拆repo |
+| 主任交辦：~~MIC資服調查議題分群（拓展海外先行）~~ 12/02改為資服業者母體更新與盤點 | 專案管理 | Patrick | Carrie | ~~12/3會議；12/7 v0~~ 12/3交付（已寄出） | 11/30規劃草案v0（PDF 5頁）與信件寄出；12/01兩年原始資料於本機去識別化、2026樣本海外四分群（見當日）。**待**：下載data.gov.tw「公司登記（依營業項目別）－國際貿易業」（dataset 45647），與稅籍62/63主業17,135家比對（定義D3），於本機以MIC Q11計算precision／recall **12/02**：主任指示先觀望（MIC也在整理業者資料並討論細分類），議題分群、D3比對、12/7 v0暫緩。改做稅籍更新（17,135→18,091筆，總機構17,763家）、盤點與範圍口徑四選項，產出Excel名單、報告、簡報（見當日）。**待**：12/3寄出；分類架構確定後再銜接 **12/03**：已書面交付（手機閱讀版、完整簡報），並以選擇題請示三件事。**待**：主任回覆 **12/16**：母體更新SOP v0與程式`registry_update.py`（以模擬資料測7種情況通過，尚未用1/30、12/2原始檔實跑）、母體表`registry_companies`建表SQL；組長來信：資服業判定改為稅籍前N項含J582／62／63（N待確認），細節見當日 |
+| ~~色彩主題（多主題切換）~~ ~~首頁改版v2：組長原型版面＋5款色彩主題（含暗色）＋中段區塊~~ 首頁改版A＋B＋C：A 色系＋主視覺＋名稱標誌（12/08上線）、B top bar、C 首頁區塊＋頁尾；多主題切換延後 | 前端 | Codex | Patrick | ~~12/28起（排在PM資料上傳MVP之後）~~ 12/08起：A 12/08上線、B 12/10上線、C1規格12/10 | 11/23 PPC提出多色版型；DEMO三主題（晨光青＝現行、夜航＝深色、公務藍）於設計畫布。切換原理為替換CSS token；工作量在於`index.html`大量Tailwind寫死色（`bg-white`、`text-slate-800`等）需先改token、各主題對比度檢查、驗收量×主題數。建議先做淺色＋深色（依系統設定），第三主題待需求確認；排在IAM之後 **12/04**：組長12/3以信件提供ConsulAgent原型（GPT產出，深藍＋萊姆綠，7頁籤、資料皆示意）。Claude以現行首頁實作DEMO（本機渲染後轉靜態頁，私人頁面）：①主視覺左文右圖兩欄、標題字級加大、膠囊按鈕、問答區獨立淺色區塊 ②5款主題：深藍萊姆（預設）、Tiffany、專業藍、琥珀、暗色，切換鈕放在右上角選單「外觀主題」，5款文字對比皆達WCAG AA；暗色以Tailwind `slate`／`white`對應CSS變數整組反轉 ③中段6區塊：AI+／GOV+／CASE+／MCP+四欄、關於資料庫、找方案（3筆真實方案）、政府計畫來源（資料庫即時筆數）、導入案例（3則案例文件）、MCP串接。範圍限首頁，不新增原型的訂閱方案、研究智庫等頁籤。現行Tiffany的focus外框對比1.99:1（低於3:1），改版時一併修正。12/3「只換色」規格`codex_spec_consul_theme_2026-12-03.md`未執行，改併入本項。拆分與估計：A 版面＋組長色系1～2天、B 4款亮色主題＋切換約1天、D 中段區塊1～2天、C 暗色4～6天（首頁灰白色class 330個＋狀態色166個；其他6頁`<style>`內寫死色碼約440個，知識庫圖表另計）。待決定：預設主題、暗色開放時機（8頁完成才開放／先開放首頁）、主題記在瀏覽器或帳號、主視覺與人物圖沿用原型或另製、是否加「跟隨系統」 **12/08**：PPC決定上傳MVP暫停、改做本項（理由見當日）。A於12/08上線：PR #328（實作`6d58743`、SYNC `ec7b116`）squash→main `1fb927a`；規格Project `claude/codex_spec_home_redesign_a_2026-12-08.md` v3（D1～D12）。範圍與細節見當日。**PR-B範圍定案**：top bar 4入口（找方案`/`、找公司`/?tab=company`、知識庫、資料來源）＋主按鈕「開始AI分析」（`/manufacturing.html`）；各頁`<title>`統一為「頁面名稱｜顧問智援」並移除emoji；知識庫頁大標改新名稱；選單「方案探索」改「AI方案分析」；調整3項守門測試與`theme.css`的`@media`；導覽列標誌不加框。待決定：登入框（`auth-gate.js`）按鈕仍為Tiffany `#0b9d8d`，是否併入PR-B只改顏色。**PR-C**：三格卡疊壓、關於（圖片空框）、AI+／GOV+／CASE+／MCP+、精選方案、GOV來源索引、案例、MCP、產業策略、深色CTA、頁尾。主視覺圖片來源待確認 **12/09**：PR-B規格Project `claude/codex_spec_home_redesign_b_2026-12-09.md`（基準`1fb927a`，測試713→724）；入口列顯示寬度由1180px改為1024px（4個入口即可容納，待PPC確認）。Codex已完成預檢、建分支`feat/home-redesign-b-2026-12-09`並套用、反向驗證（68／49／19）；修改後測試已核准未執行，工作目錄未commit，細節見當日 **12/10**：PR-B上線（#330 squash→main `60dfc1a`，tree與PR head `36779010`相同），Preview驗收9項通過、正式站確認。PR-C拆三個PR：C1（②入口卡、④AI+／GOV+／CASE+／MCP+、⑪頁尾、資料來源頁大標去emoji）、C2（⑤方案卡、⑦案例卡）、C3（⑥來源卡、⑧MCP），每個區塊須有真實資料、不新增Vercel Function；現有問答示範、熱門篩選、主題區保留。C1規格Project `claude/codex_spec_home_redesign_c1_2026-12-10.md`（基準`866aecc`，附錄A `4855f42c…`，722/2→731/0）；④取代原「資料庫規模」三格，待PPC確認。Codex預檢已核准、結果待確認；Codex工作目錄被PR①分支佔用，C1工作位置（另開worktree或依序）待定。手機右側溢出12/10量測無溢出，不處理；AI分析頁主按鈕維持只有`aria-current`，細節見當日 **12/16**：C2（PR #2：精選方案文字卡、跨產業案例卡、首頁比較列）Preview驗收後Squash merge，main `b93360d`；C3（政府來源卡、MCP區、計數動畫）未於當日實作 |
+| 新同仁袁崇惟協作：資料庫唯讀權限與分階段開放 | 專案管理 | Patrick | 世威 | 12/11會議 | **12/09**：定位為DBA（資料ETL、資料庫維運），PPC為主、崇惟為副；發現規則疑義時由PPC說明院內業務邏輯後討論定案。第1階段唯讀角色`sf_readonly`與`companies_ro`檢視已建立（腳本Project `claude/sql_sf_readonly_role_2026-12-09.sql`，細節見當日）。個資與同仁使用紀錄相關表維持關閉，依工作需要再開。12/11（五）「資服業者資料庫-開發方向定錨」會議（世威、崇惟）：決定崇惟的時間配置，以SF MVP目標範圍為依據；SF功能（資料庫、顧問上傳、MCP、前端UI）擬以LV1／2／3分級呈現目前目標，PPC認為LV1已達成、考慮增列LV4。崇惟建議`solution-finder` repo改為private，討論中 **12/10**：ETL初盤交付——Drive「Colab Notebooks」以`yvic@isd4.biz`分享（加註者、一般存取權限制），子資料夾「使用說明」放作業說明（docx）與資產盤點表（xlsx，144個notebook歸91組）；崇惟先填「寫入」49組 **12/11**：定錨會議——建GitHub組織`dsi-data-lab`、不買GitHub Team；崇惟可取得完整資料庫備份；寫入權限另建`sf_editor`（SQL Project `claude/sql_sf_editor_role_2026-12-11.sql`），已交崇惟執行，**待**驗證結果；週備份自動化、每日海巡交崇惟（海巡教學製作中）；解耦順序：資料合約層→規則收斂→拆repo **12/16**：崇惟排程連不進資料庫，`sf_editor`、`sf_readonly`的CONNECTION LIMIT由3調為10（已執行並驗證） **12/17**：`sf_readonly`改為可讀`public`全部表，見當日 |
 | AI功能故障與測試失敗未被偵測：模型停用、repo無CI | 後端 | Patrick | Patrick | — | **12/10**：`claude-sonnet-4-5`於2026-11-30停用（API回404），`api/ask.js`（首頁詢問AI、方案比較AI問答）與`api/manufacturing-recommend.js`（AI方案分析產生推薦）自11/30起失敗，12/10 PPC操作時才發現；#329改`claude-sonnet-5-5`修復（main `866aecc`）。#329 merge後main有2項測試失敗（IAM逐位元組比對`api/ask.js`），GitHub checks只有Vercel部署、repo無CI跑測試，未被擋下，修正併入首頁改版C1。**待決定**：①API呼叫失敗通知 ②`ask_logs`是否記錄失敗請求 ③Anthropic模型停用公告排入定期檢查（Haiku 4.5兩支API仍在用） ④GitHub Action每個PR自動跑全套測試（PR①自動審查只做範圍掃描） **12/10（另一視窗）**：擬週五例行加查`usage_logs`中AI呼叫`ok=false`筆數（欄位名稱待以實際schema確認）；`claude-haiku-4-5-20251001`換版評估（候選`claude-haiku-5-5`，換版前比較分類結果一致性） |
 | 金鑰盤點收尾：舊Anthropic金鑰刪除、到期輪替、正式站金鑰改綁Service account | 資安 | Patrick | Patrick | 2027-12-17輪替 | **12/10**：起因與處置見當日第6項。已完成：Supabase default secret key刪除、Anthropic新金鑰（到期2027-12-31）更新Vercel `ANTHROPIC_API_KEY`／`CLAUDE_API_KEY`並Redeploy、舊金鑰2把停用、Airtable token全數刪除、Colab Secrets刪除3項、含聯絡人輸出的notebook 6個清除輸出 **12/11**：postgres密碼重設（自動產生、存密碼管理器）。**待**：①停用的舊金鑰觀察後刪除 ②新金鑰到期前兩週（2027-12-17）輪替 ③正式站金鑰長期改綁Service account |
 | SF程式庫移至GitHub組織`dsi-data-lab`：收尾 | 專案管理 | Patrick | 世威 | — | **12/11**：新repo `dsi-data-lab/solution-finder-production`（public，單一commit `2e6b916`，159檔）上線，Vercel Production改連新repo（網址不變）；`Pcc329/solution-finder`改private並archive。**待**：①Codex與Claude GitHub App授權組織 ②本機clone改remote ③文件、規格書範本、`AGENTS.md`中的`Pcc329/solution-finder`改為新repo ④崇惟加入組織與repo權限 ⑤精簡化盤點規格（`claude/codex_spec_sf_inventory_2026-12-11.md`）依新repo調整後交Codex ⑥DSI縮寫與世威確認 ⑦進行中分支（PR #327上傳MVP、PR自動審查、首頁改版C1）改在新repo接續的方式 |
 | `.gitignore`未排除AI代理設定資料夾 | 資安 | Codex | Patrick | — | **12/11**：週會素材風險比對（外部研究：AI程式代理設定檔`.claude/settings.local.json`會記下含憑證的指令並被commit進公開repo）。新repo目前無`.claude/`、`.codex/`檔案，金鑰樣式掃描0筆；`.gitignore`未列這兩個資料夾。擬補上並評估commit前金鑰掃描 |
+| Promptfoo AI檢測與SBOM先行研究（組長交辦） | 資安 | Patrick、崇惟 | 世威 | — | **12/16**：組長LINE交辦（17:09）：未來數產署相關計畫都會要求透過Promptfoo檢測，與崇惟同步、先行研究，之後全組都會用到。組長筆記三點：①SBOM明年所有計畫皆須辦理 ②對外AI應用（AI雲平台）提供API接口（LLM URL）產製promptfoo報告，規劃時準備、簽約時要求 ③AI雲平台查驗國內產品：隱私、公平性、prompt injection、偏見等5項。SF對照：測試目標為`/api/ask`（Sonnet問答）與`/api/claude`（Haiku語意解析），比較頁、診斷頁AI摘要亦屬之；SF現為院內試行，Q2起對外收費即落入範圍。須處理：測試打Preview不打正式站（Anthropic費用、`ask_logs`／`usage_logs`計量污染）；IAM登入後才能呼叫，promptfoo須帶token，不得為測試關閉正式站驗證；聯絡資訊（email、手機）是否會經AI問答輸出；間接prompt injection（方案描述來自外部網站、上傳AI草稿池）；推薦公平性（與搜尋排序提案相關）；promptfoo雲端產題／評分功能會讓輸入輸出離開本機，須先決定關閉哪些；SBOM須涵蓋`package.json`／lockfile以外的CDN載入套件與Colab ETL的Python套件。**待**：①問組長：數產署是否指定config／題庫、通過門檻由誰訂、5項完整清單、SBOM格式（CycloneDX或SPDX） ②與崇惟同步分工（未定；建議崇惟SBOM、Patrick promptfoo PoC） ③Preview小規模PoC：PII、prompt injection、bias三類各5題 ④SBOM初版：`npm sbom --sbom-format cyclonedx`＋CDN套件清單 ⑤研究筆記（供其他計畫重用） |
 
 ### P2
 | 項目 | 分類 | 執行人 | 決策人 | 預計時間 | 狀態 |
@@ -299,6 +300,141 @@
 7. **方案`is_active`欄位**：現況由`solutions.record_status`表示在架狀態（正常1,009、疑似已下架1,234、已下架246，共2,489）；PPC提出新增`is_active`，定義（哪些狀態算active）與實作方式（generated column或一般欄位）**待確認**
 8. **稅籍資服業者母體**：PPC考慮將12/2整理的稅籍母體資料加入SF以擴大資料池，尚在評估是否匯入與對資料庫的影響，併同崇惟建議的SQL驗證
 9. **待辦**：C2實作與驗收、C3；簡報待補項目；商業模式四題；Airtable備份排程處置；`is_active`定義；分區清單更新（12/14待辦延續）
+
+# 2026-12-16
+
+1. **首頁改版C2上線**：`dsi-data-lab/solution-finder-production` PR #2（精選方案文字卡、跨產業案例卡、首頁比較列）Preview驗收後Squash merge，main為`b93360d`（內容與`7d71ccd`相同）；C3（政府來源卡、MCP區、計數動畫）未於當日實作
+
+<details>
+<summary>詳細：C2範圍與規格位置</summary>
+
+- 精選方案改為不用圖片的純文字卡（類別圖示放右上角），規則：排除自有方案、`record_status`為正常，標題「精選方案」；取代12/15「只取新創嚴選且有圖片」版本
+- 案例卡只取公開案例；首頁比較列原排在C3，提前於C2完成
+- 規格：Project `claude/codex_spec_home_redesign_c2_textcards_2026-12-15.md`、`claude/codex_spec_home_redesign_c2_tray_2026-12-16.md`
+- 上傳功能現況：`upload_submissions`表12/07已建（新repo有migration檔）；PR #327（人工填表版）未merge，程式只在已封存舊repo的分支；《上傳欄位填寫格式v1》、追加migration、統編檢查、審核頁皆未開始
+
+</details>
+
+2. **方案`is_active`欄位上線**（PPC與崇惟定案）：`solutions.is_active boolean not null default false`，預設不打勾，人工確認在架後才設為true；與`record_status`互相獨立、不自動同步；取代12/15的generated column草案（作廢）
+
+<details>
+<summary>詳細：定義、SQL、驗證、筆數差異</summary>
+
+- 上線時全部方案為false（含`record_status`為正常者），不回填；前台可見範圍仍用`record_status not like '已下架%'`，前台、API、MCP目前皆未讀此欄位
+- SQL：Project `claude/sql_solutions_is_active_2026-12-15.sql`（12/16改版；本機PostgreSQL 16沙盒以6筆假資料演練）；步驟0快照、步驟1 `add column`＋`comment on column`、步驟2驗證
+- 驗證：`boolean`、`is_nullable=NO`、`column_default=false`、`is_generated=NEVER`；09:56分布為false 2,489，無true、無NULL
+- **筆數差異**：步驟0快照（09:54）`solutions` 2,493，驗證時（09:56）2,489，兩分鐘內少4筆；`add column`不刪資料，與本次無關。同時段`sf_editor`有DBeaver連線（`pg_stat_activity`：SQLEditor 01:54:26 UTC起、最後動作01:55:16 UTC）；Postgres未記錄DELETE語句，原因待崇惟說明。12/17 11:56查詢`solutions`為2,493（`is_active` true 60、false 2,433）
+- 選用防呆（未決定）：`chk_active_not_delisted`——已下架方案不能打勾
+- **待**：誰可以打勾、依什麼標準打勾；4筆增減的紀錄（哪些`solution_id`、執行的SQL）；欄位字典「異動紀錄」補一筆
+
+</details>
+
+3. **崇惟排程連線**：崇惟反映排程連不進資料庫（`too many connections for role`）；`sf_editor`、`sf_readonly`的`CONNECTION LIMIT`由3調為10，PPC於SQL Editor執行並驗證
+
+<details>
+<summary>詳細：評估與驗證</summary>
+
+- 評估：Supabase Free（Nano）`max_connections` 60，執行時連線17條；兩個角色合計上限20，仍保留餘裕給API、Supavisor、Supabase內部連線
+- 指令：`alter role sf_editor connection limit 10;`、`alter role sf_readonly connection limit 10;`
+- 驗證：`pg_roles.rolconnlimit`兩者皆為10
+- 排程若走Supavisor transaction mode（port 6543）可減少實際占用的資料庫連線
+
+</details>
+
+4. **資料庫瘦身盤點**（唯讀，尚未刪除任何欄位）：`solutions` 37欄、`companies` 31欄逐欄比對填充率、資料庫物件引用、程式碼引用與欄位來歷；最多可減6欄（確定3、有條件3）
+
+<details>
+<summary>詳細：刪除標準、分類結論、刪除流程</summary>
+
+- **文件**：Project `claude/盤點_SC表瘦身_2026-12-16.md`；SQL `claude/sql_slim_inventory_2026-12-16.sql`（以`jsonb_each(to_jsonb(t))`算各欄有值筆數；函數以欄位名稱比對`pg_proc.prosrc`，會多抓同名欄位）、追溯SQL `claude/sql_slim_trace_2026-12-16.sql`、其他表盤點SQL `claude/sql_slim_inventory_all_tables_2026-12-16.sql`
+- **刪除標準（三項都要成立）**：資料面（0筆有值，或已搬archive／匯出留存）、使用面（前台API、SF MCP、view／函數／trigger、ETL、報表皆未使用）、軌跡面（刪除前用途與原因已寫進欄位字典「異動紀錄」）。不採用「多為null」（`slogan` 6.1%仍在用）與「3個月沒用」（PostgreSQL不記欄位層級讀取時間，季更欄位如`b05_matched`會誤判）
+- **確定可刪3欄**：`solutions.partner_vendor`（0筆，用途查無，被view `dash_platform_overview`引用）；`companies.crunchbase_profile`（0筆，7/22建表時收納Crunchbase `cb_*`的jsonb，7/27決定不搬，被view `companies_ro`引用）；`companies.industry`（0筆，7/27補建，Airtable 852筆全空，被`companies_ro`引用）
+- **有條件可刪3欄**：`last_checked_at`、`check_result`、`status_since`（各139筆，8/25雲市集工業館官網快照稽核）；`solution_status_log`有對應紀錄才刪，否則先搬archive
+- **保留**：`airtable_rec_id`（API仍以它作為前台方案id）；`ai_label_v2`、`ai_label_basis`（10/21～23工業館＋商服專區逐筆複核419筆，view以`coalesce(ai_label_v2, has_ai)`使用）；`b05_matched`（稅籍比對，之後還會再跑）；`logo_checked_at`、`logo_source`；`company_name_en`（85筆）；`contact_email`（490筆，個資，不屬瘦身範圍）
+- **刪除流程**：被view引用的欄位直接`drop column`會報錯；須在同一交易內drop view→drop column→重建view→補回授權與`security_invoker`等設定
+- **根因**：migration檔從8/26才開始，之前的欄位直接在SQL Editor／Colab建立，GitHub無紀錄；之後新增欄位一律寫`comment on column`並走migration
+- **待**：PPC執行追溯SQL四段；崇惟確認ETL未使用上述6欄；確認Airtable匯出表含`cb_*`；其他表盤點SQL未執行
+
+</details>
+
+5. **`companies`營業狀態欄位建議**（未實作）：沿用既有`company_status`（enum：正常營業／暫停營業／歇業），另加`status_raw`、`status_source`、`status_checked_at`記錄爬蟲更新來源與時間；可選加generated `is_active`。發現`api/stats.js`的`activeCompaniesFilter`只排除`暫停營業`，`歇業`公司仍被計入
+
+6. **稅籍資服業者母體**：12/2作業還原為SOP v0與程式`registry_update.py`，母體表`registry_companies`建表SQL；組長來信，資服業判定改為稅籍前N項含J582（軟體出版）／62／63，N待確認
+
+<details>
+<summary>詳細：SOP、程式、母體表、組長判定標準、匯入策略</summary>
+
+- **文件**：Project `claude/SOP_資服業者母體更新_2026-12-16.md`、`claude/registry_update.py`、`claude/sql_registry_companies_2026-12-16.sql`
+- **12/2作業還原**：data.gov.tw 9400「全國營業(稅籍)登記資料集」`BGMOPEN1.zip`（約171.6萬筆）→主業前兩碼62或63（18,091筆）→「總機構統一編號」有值者為分支（分支328、總機構17,763）→與1/30版比對（新增2,165、移除1,209）→核對17,135＋2,165－1,209＝18,091
+- **分類規則**：新增分「新出現」2,130、「主業改為62/63」35；移除分「不在營業中名單」1,032、「行業代號已無62/63」118、「主業改為非62/63」59
+- **程式**：`python3 registry_update.py --prev <上一版>/BGMOPEN1.csv --new <新版>/BGMOPEN1.csv --out <輸出資料夾>`；`summary_<日期>.json`的`identity_ok`為false時自動停止、不得匯入；以模擬資料測7種情況通過，尚未用1/30、12/2原始檔實跑
+- **母體表設計**：獨立於`companies`、不進前台（RLS開、無policy、收回`anon`／`authenticated`）；統編為唯一比對鍵（1/30到12/2間134家改名）；更新時不在名單者`registry_status`改「已不在名單」，不delete
+- **同步資料庫（草案，未執行）**：新版先進暫存表`registry_companies_stage`，以統編upsert
+- **交付崇惟**：信件草稿（精簡版）只附原始資料來源連結，請崇惟自行下載篩選、回報檔案日期、篩選筆數、與SF公司重疊家數，作為獨立驗證
+- **教訓**：原始檔第2列為資料日期不是資料，12/2第一次漏跳少算1筆；「家」與「筆」不混用（含分支為筆、只算總機構為家）
+- **組長判定標準（N待確認）**：首位（主業）為J582／62／63者18,779家（62：8,248、63：9,552、582：979）；前2項內27,609、前3項內32,837、4項內35,286；首位以外屬兼營資服16,507家。示意圖`資服業判定_疊層圓_2026-12-16.png`（圓大小未依家數等比例）
+- **補資料策略**：以統編為鍵、覆蓋率優先——先抽樣200個統編（依資本額分層）測各來源命中率，先用開放資料與API（商工登記GCIS、公開資訊觀測站），官網爬取只做優先的小群；104等人力銀行服務條款多禁止爬取，不採用
+- **待**：N值與代碼範圍由組長確認；12/3請示主任的三件事仍未回覆；1/30版移除的1,209筆是否補進資料庫；下次會議討論資料來源（現有＋新加）
+
+</details>
+
+7. **搜尋排序與資服順位提案**（提案，尚未實作）：兩段式——先依方案與需求相關度篩選，再以「相關度×資服係數」排序，資服係數依`companies.it_code_rank`；現行維持「標示不重排」
+
+<details>
+<summary>詳細：係數、防護原則、驗證方式</summary>
+
+- **文件**：Project `claude/提案_搜尋排序與資服順位_2026-12-16.md`；驗證SQL `claude/sql_search_it_factor_compare_2026-12-16.sql`；實作規格草稿`claude/codex_spec_search_it_rank_factor_2026-12-16.md`
+- **起因**：稅籍前四項有62/63的業者約3.4萬筆，約一半62/63為副業（例：電信業者62/63在第2順位），若排序不處理，主業非資服的大型業者方案可能排在專業資服業者前面
+- **係數（示意，待測試）**：第1順位1.0、第2順位0.85、第3順位0.7、第4順位0.6、無62/63（0）0.5、不在名冊（null）0.8（未知不等於非資服）
+- **用乘法不用加法**：加分制會讓相關度低但剛好是第1順位的公司擠到前面
+- **防護原則**：資本額、營業項目數量不進分數；結果標示「稅籍主業：○○」；LLM依搜尋結果順序引用，不因知名度或規模調整先後
+- **驗證**：25組常用關鍵字以唯讀SQL比較現行與新排序前10名，人工檢查
+- PPC立場：SF核心價值是判斷方案是否符合需求，不只是公司是否為資服業
+- **待決**：是否採用兩段式乘法排序、係數數值、代碼範圍（62/63或加J582）、是否同步調整LLM回答規則
+
+</details>
+
+8. **收費機制與MVP範圍**（PPC確認方向，待組長、主任定案）：Q1院內免費期間不做Free／Plus／Pro分級（延到Q2），只做AI用量總上限控成本；對外以合約授權、人工開單收費；線上金流移出計畫，規模化後再評估
+
+<details>
+<summary>詳細：門檻、範圍、人天粗估</summary>
+
+- **文件**：Project `claude/收費機制_MVP範圍_2026-12-16.md`
+- **進場門檻（建議值）**：院內→Q1：首頁改版、上傳MVP上線，組長／主任確認試行範圍；Q1→Q2：≥3個中心有活躍帳號、每月活躍≥15人、上傳通過審核≥10筆、≥2家院外機構表達試用意向；Q2→Q3：≥2家簽約付費且人工開單開始吃緊
+- **Q1開發（粗估15–23人天）**：首頁改版完成（3–5）、恢復上傳MVP（8–12）、用量與AI成本報表（2–3）、AI用量總上限（1–2）、帳號上限調整與跨中心申請（1）
+- **延到Q2、有觸發條件才做（粗估14–22人天）**：方案權益與功能開關、試用一週與到期降級、院外帳號註冊、使用條款頁、合約與訂單紀錄＋手動開通
+- **提早問、不開發**：資料授權（含同仁上傳資料）、聯絡資訊個資、收款法人（財務12/4已提問）
+- **線上金流不建議近期做的理由**：金流平台（院內採購、特店審核、手續費）、訂單狀態（試用、升降級、取消、退款、續約）、對帳、發票、客服與帳務無專責人力、合規與資安、收款法人與收入歸屬
+- Q2院外試點客戶目前沒有，列為Q1前置工作（找2–3家意向客戶）
+
+</details>
+
+9. **顧問智援簡報定案三份**（PPC上傳）：崇惟版`定案版ConsulAgent_Strategic_Positioning_V2.pptx`（10頁）、嘉華版`定案版顧問智援_成果簡報_嘉華版_.pptx`（20頁）、融合版`定案版顧問智援-融合版_收費更新.pptx`（33頁）；會議順序崇惟版→嘉華版，融合版備用
+
+<details>
+<summary>詳細：融合版收費更新</summary>
+
+- **紀錄**：Project `claude/紀錄_顧問智援簡報_定版_2026-12-15.md`（12/16定案版一節）
+- **融合版收費更新**：P28頁尾加「Q1院內免費試行，Q2起以合約授權收費」與備忘稿收款路線；P31參考諮詢台移除MCP；新增P33附錄「收費推進路線」
+- 逐頁比對更新前後：只有P28、P31內容與P28備忘稿變動，新增P33；圖片26張位元組一致；崇惟負責的P2–P11未變
+- 嘉華版尚未同步上述三處
+
+</details>
+
+10. **組長交辦：Promptfoo AI檢測與SBOM先行研究**（17:09 LINE）：未來數產署相關計畫要求透過Promptfoo檢測，與崇惟同步、先行研究；已列P1待追蹤，SF須處理事項見該列
+
+<details>
+<summary>詳細：組長筆記、名詞、範圍</summary>
+
+- **組長筆記**：SBOM表（明年所有計畫皆須辦理）；對外AI應用（AI雲平台）提供API接口（LLM URL）產製promptfoo報告，promptfoo自動判斷是否通過，簽約時要求；規劃時就要準備；AI雲平台查驗國內產品：隱私、公平性、prompt injection、偏見等5項
+- **SBOM**：軟體物料清單，列出系統使用的套件與版本，套件被公布漏洞時可追查是否受影響（供應鏈資安）
+- **Promptfoo**：開源LLM評測與red team工具；provider設為URL即對該HTTP endpoint送出測試請求，從回應判斷是否中招
+- **範圍釐清**：promptfoo只測AI接口的行為，不涵蓋Supabase RLS、前端金鑰、git歷史等其他資安面向；公平性／偏見屬AI品質與倫理，不是傳統資安
+- **背景**：數產署AI產品與系統評測中心（AIEC）評測項目10項，其中公平性、準確性、可靠性、隱私、資安5類以考題方式評測，其餘5類以文件人工審核；組長所說5項是否即此5類待確認
+
+</details>
+
+11. **待辦**：`is_active`打勾規則與4筆增減紀錄；瘦身追溯SQL四段與崇惟ETL確認；`companies`營業狀態欄位是否實作；母體N值與匯入範圍；搜尋排序四項待決；收費機制待組長／主任定案；Promptfoo／SBOM待問組長四題並與崇惟同步；下次會議討論資料來源（現有＋新加）；上傳功能復工（PR #327去向、填寫格式v1）；分區清單更新（12/14待辦延續）
 
 # 2026-12-17
 
