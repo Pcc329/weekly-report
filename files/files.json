@@ -1,0 +1,65 @@
+{
+  "updated": "2026-12-18",
+  "items": [
+    {
+      "id": "deck-20260814-v10",
+      "title": "資服產業資料庫簡報 V10",
+      "desc": "8/14 版本",
+      "type": "簡報",
+      "date": "2026-08-14",
+      "visibility": "public",
+      "path": "assets/0814_資服產業資料庫簡報_V10.pptx",
+      "size_bytes": 2548962
+    },
+    {
+      "id": "deck-20260707",
+      "title": "專案簡報 0707",
+      "desc": "7/7 版本",
+      "type": "簡報",
+      "date": "2026-07-07",
+      "visibility": "public",
+      "path": "assets/presentation-2026-07-07.pptx",
+      "size_bytes": 2538005
+    },
+    {
+      "id": "deck-20260615-v6",
+      "title": "資服產業資料庫簡報 V6",
+      "desc": "6/15 定稿",
+      "type": "簡報",
+      "date": "2026-06-15",
+      "visibility": "public",
+      "path": "assets/0615_資服產業資料庫簡報_V6_F.pptx",
+      "size_bytes": 666222
+    },
+    {
+      "id": "pdf-20260713",
+      "title": "台灣資服業者方案資料庫",
+      "desc": "1150713 版",
+      "type": "PDF",
+      "date": "2026-07-13",
+      "visibility": "public",
+      "path": "assets/台灣資服業者方案資料庫_1150713_n.pdf",
+      "size_bytes": 186865
+    },
+    {
+      "id": "img-erd",
+      "title": "產業資料庫 ERD（簡化版）",
+      "desc": "資料表關係圖",
+      "type": "圖片",
+      "date": null,
+      "visibility": "public",
+      "path": "assets/industry_database_erd_simplified.png",
+      "size_bytes": 235289
+    },
+    {
+      "id": "img-taxid",
+      "title": "Landscape 統編錯誤對照表",
+      "desc": "資料清理紀錄",
+      "type": "圖片",
+      "date": null,
+      "visibility": "public",
+      "path": "assets/landscape_taxid_error_table.png",
+      "size_bytes": 351608
+    }
+  ]
+}

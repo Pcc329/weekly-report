@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2c3e50">
+<title>檔案專區｜III 產業資料庫</title>
+<style>
+:root { --primary:#2c3e50; --teal:#1D9E75; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:'Segoe UI','Microsoft JhengHei',sans-serif; color:var(--primary); background:#f0f2f5; line-height:1.65; }
+header { background:var(--primary); color:white; padding:30px 20px; text-align:center; }
+header h1 { margin:0 0 5px; font-size:1.6rem; }
+header p { margin:0; color:#d1dbe1; font-size:.85rem; }
+main { max-width:1000px; padding:24px 20px 60px; margin:auto; }
+.file-nav { display:flex; gap:20px; align-items:center; margin-bottom:18px; font-size:.85rem; }
+a { color:#176b50; }
+.file-nav a { display:inline-flex; min-height:44px; align-items:center; }
+.featured { background:white; border:1px solid #dde5e8; border-top:4px solid var(--teal); padding:24px; border-radius:12px; margin-bottom:24px; box-shadow:0 3px 12px #2c3e500a; }
+.eyebrow { font-size:.8rem; color:#176b50; font-weight:700; margin:0 0 10px; }
+.featured h2 { margin:8px 0; font-size:1.35rem; }
+.file-desc,.file-meta { color:#60717c; font-size:.82rem; }
+.file-meta { margin:6px 0; }
+.file-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.featured .file-actions { margin-top:18px; }
+.file-action { min-height:44px; display:inline-flex; align-items:center; justify-content:center; padding:9px 16px; border:1px solid #bed6cd; border-radius:7px; background:#edf7f3; color:#176b50; text-decoration:none; font-size:.85rem; font-weight:600; }
+.file-action:hover { background:#dff1e9; }
+.file-action.primary { background:var(--primary); color:white; border-color:var(--primary); }
+.search-label { display:block; font-size:.86rem; font-weight:600; margin-bottom:8px; }
+input[type="search"] { width:100%; font:inherit; min-height:44px; padding:10px 12px; background:white; border:1px solid #bdcbd1; border-radius:8px; color:var(--primary); }
+.file-filters { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 24px; }
+.file-filters button { min-height:44px; border:1px solid #d4dfe3; padding:9px 16px; border-radius:30px; background:white; color:var(--primary); font:inherit; font-size:.85rem; cursor:pointer; }
+.file-filters button[aria-pressed="true"] { background:var(--primary); color:white; border-color:var(--primary); }
+.file-month { margin:24px 0; }
+.file-month h2 { font-size:1rem; border-left:3px solid var(--teal); padding-left:10px; margin:0 0 12px; }
+.file-rows { background:white; border:1px solid #dde5e8; border-radius:10px; overflow:hidden; }
+.file-row { display:grid; grid-template-columns:60px minmax(0,1fr) auto; gap:16px; padding:20px; align-items:center; border-bottom:1px solid #e8edef; }
+.file-row:last-child { border-bottom:0; }
+.file-row h3 { margin:0 0 3px; font-size:.95rem; overflow-wrap:anywhere; }
+.file-row p { margin:4px 0; overflow-wrap:anywhere; }
+.file-kind { display:inline-block; text-align:center; background:#e7eefb; color:#1f4e99; font-size:.7rem; font-weight:700; padding:6px 8px; border-radius:5px; }
+.kind-pdf { background:#fdeedc; color:#8a4a0b; }
+.kind-image { background:#e1f5ee; color:#176b50; }
+.internal-label { display:inline-block; font-size:.7rem; background:#f4eddb; color:#745a16; padding:2px 7px; border-radius:4px; margin-left:8px; }
+.file-note { font-size:.78rem; color:#60717c; }
+.file-error { padding:24px; background:white; border-radius:10px; }
+footer { text-align:center; padding:20px; color:#60717c; font-size:.75rem; }
+:is(a,button,input):focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
+[hidden] { display:none!important; }
+#wr-home-fab { min-height:44px; }
+@media(max-width:640px) {
+ main { padding:16px 14px 60px; }
+ .featured { padding:18px; }
+ .file-row { grid-template-columns:50px minmax(0,1fr); padding:16px; gap:12px; align-items:start; }
+ .file-row .file-actions { grid-column:2; }
+ .file-action { padding:9px 12px; }
+ .featured h2 { font-size:1.15rem; }
+}
+</style>
+</head>
+<body>
+<header><h1>檔案專區</h1><p>III 產業資料庫 · 簡報、PDF 與圖片</p></header>
+<main>
+ <nav class="file-nav" aria-label="頁面導覽"><a href="index.html">報告中心</a><span aria-current="page">檔案專區</span></nav>
+ <div id="files-featured"></div>
+ <label class="search-label" for="files-search">搜尋檔案</label>
+ <input type="search" id="files-search" placeholder="搜尋檔案標題或說明">
+ <div class="file-filters" role="group" aria-label="依檔案類型篩選"></div>
+ <div id="files-content" aria-live="polite" aria-busy="true"><p>載入檔案中…</p></div>
+ <p class="file-note" id="files-warning" hidden></p>
+ <p class="file-note">可公開的檔案可直接下載；院內限定檔案請使用院內帳號在 Drive 開啟。</p>
+</main>
+<footer>III 產業資料庫專案 · 檔案專區</footer>
+<noscript><p>請啟用 JavaScript 載入檔案清單。</p></noscript>
+<script>
+(function () {
+ 'use strict';
+ const content = document.getElementById('files-content');
+ const featured = document.getElementById('files-featured');
+ const filters = document.querySelector('.file-filters');
+ const warning = document.getElementById('files-warning');
+ let items = [], type = '', query = '';
+ const e = value => String(value == null ? '' : value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function validPath(value) {
+  if (typeof value !== 'string' || !/^(files|assets)\//.test(value)) return false;
+  try { const decoded = decodeURIComponent(value); return !decoded.includes('..') && !/[\\?#\u0000-\u001f]/.test(decoded); } catch (_) { return false; }
+ }
+ function validItem(item) {
+  if (!item || typeof item.title !== 'string' || !item.title.trim() || !['簡報','PDF','圖片'].includes(item.type)) return false;
+  if (item.date !== null && (typeof item.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.date) || Number.isNaN(Date.parse(item.date)) || new Date(item.date).toISOString().slice(0,10) !== item.date)) return false;
+  if (item.visibility === 'internal') return !('path' in item) && typeof item.drive_url === 'string' && item.drive_url.startsWith('https://drive.google.com/') && new URL(item.drive_url).hostname === 'drive.google.com';
+  return item.visibility === 'public' && validPath(item.path) && (!item.preview_pdf || validPath(item.preview_pdf)) && Number.isFinite(item.size_bytes) && item.size_bytes >= 0;
+ }
+ function size(bytes) { return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : (bytes / 1024).toFixed(1) + ' KB'; }
+ function kind(item) {
+  const ext = item.visibility === 'public' ? item.path.split('.').pop().toUpperCase() : ({'簡報':'PPTX','PDF':'PDF','圖片':'PNG'})[item.type];
+  return '<span class="file-kind '+(item.type === 'PDF' ? 'kind-pdf' : item.type === '圖片' ? 'kind-image' : '')+'">'+e(ext)+'</span>';
+ }
+ function actions(item) {
+  if (item.visibility === 'internal') return '<a class="file-action" href="'+e(item.drive_url)+'" target="_blank" rel="noopener">在 Drive 開啟（需院內帳號）</a>';
+  return '<a class="file-action primary" href="'+e(item.path)+'" download>下載</a>' + (item.preview_pdf ? '<a class="file-action" href="'+e(item.preview_pdf)+'" target="_blank" rel="noopener">預覽 PDF</a>' : '');
+ }
+ function details(item) {
+  const internal = item.visibility === 'internal';
+  return '<h3>'+e(item.title)+(internal ? '<span class="internal-label">院內限定</span>' : '')+'</h3>' +
+    (internal ? '' : '<p class="file-desc">'+e(item.desc)+'</p>') +
+    '<p class="file-meta">'+e(item.date || '日期待補')+(internal ? '' : ' · '+size(item.size_bytes))+'</p>';
+ }
+ function render() {
+  const searching = query.trim().toLocaleLowerCase();
+  const base = items.filter(item => !searching || [item.title, item.visibility === 'public' ? item.desc || '' : ''].some(s=>s.toLocaleLowerCase().includes(searching)));
+  filters.replaceChildren();
+  [['','全部'],['簡報','簡報'],['PDF','PDF'],['圖片','圖片']].forEach(([key,label])=>{
+   const button = document.createElement('button'); button.type='button'; button.dataset.type=key;
+   button.textContent=label+' '+base.filter(i=>!key || i.type===key).length;
+   button.setAttribute('aria-pressed',String(type===key));
+   button.addEventListener('click',()=>{ type=key; render(); }); filters.append(button);
+  });
+  const matching = base.filter(item=>!type || item.type===type);
+  const groups = new Map();
+  matching.forEach(item=>{ const month=item.date ? item.date.slice(0,7) : ''; if(!groups.has(month)) groups.set(month,[]); groups.get(month).push(item); });
+  content.innerHTML=[...groups].map(([month,entries])=>'<section class="file-month"><h2>'+ (month ? month.slice(0,4)+' 年 '+Number(month.slice(5))+' 月' : '日期待補')+'</h2><div class="file-rows">'+entries.map(item=>'<article class="file-row" data-file-id="'+e(item.id)+'">'+kind(item)+'<div>'+details(item)+'</div><div class="file-actions">'+actions(item)+'</div></article>').join('')+'</div></section>').join('');
+  if(!matching.length) content.innerHTML='<p class="file-error">沒有符合的檔案，試試清除搜尋或改選「全部」。</p>';
+ }
+ async function load() {
+  try {
+   const response=await fetch('files/files.json',{cache:'no-cache'});
+   if(!response.ok) throw new Error('List unavailable');
+   const data=await response.json(); if(!Array.isArray(data.items)) throw new Error('Invalid list');
+   items=data.items.filter(item=>{try{return validItem(item);}catch(_){return false;}}).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+   const skipped=data.items.length-items.length;
+   if(skipped) {warning.textContent='有 '+skipped+' 筆設定有誤未顯示';warning.hidden=false;}
+   const latest=items.find(item=>item.date);
+   if(latest) featured.innerHTML='<section class="featured"><p class="eyebrow">最新檔案</p>'+kind(latest)+details(latest).replace('<h3>','<h2>').replace('</h3>','</h2>')+'<div class="file-actions">'+actions(latest)+'</div></section>';
+   render();
+  } catch(_) {content.innerHTML='<p class="file-error">檔案清單暫時無法載入</p>';}
+  finally {content.setAttribute('aria-busy','false');}
+ }
+ document.getElementById('files-search').addEventListener('input',event=>{query=event.target.value;render();});
+ load();
+})();
+</script>
+<script src="nav.js"></script>
+</body>
+</html>
