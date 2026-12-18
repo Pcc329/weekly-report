@@ -245,7 +245,7 @@
         })
         .then(md => {
           const source = statusFile === 'status.md' ? WRTracking.stripTracking(md) : md;
-          reportContent.innerHTML = marked.parse(reorderStatusMarkdown(source));
+          reportContent.innerHTML = marked.parse(WRTracking.normalizeHtmlBlocks(reorderStatusMarkdown(source)));
           WRTracking.wrapDays(reportContent);
           updateTime.textContent = '最後讀取：' + new Date().toLocaleString('zh-TW');
         })

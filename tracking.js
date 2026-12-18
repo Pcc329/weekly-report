@@ -141,6 +141,9 @@
   function stripTracking(markdown) {
     return markdown.replace(/^##\s+待追蹤事項[^\n]*\r?\n[\s\S]*?(?=^# |$(?![\s\S]))/m, '');
   }
+  function normalizeHtmlBlocks(markdown) {
+    return markdown.replace(/(<\/(?:details|summary)>[ \t]*)(\r?\n)(?![ \t]*(?:\r?\n|$))/gi, '$1$2$2');
+  }
   function reorder(markdown) {
     const sections = markdown.split(/(?=^# )/m).filter(Boolean);
     return sections.some(s => /^# \d{4}-\d{2}-\d{2}/.test(s)) ? sections.reverse().map(s => s.trimEnd()).join('\n\n') : markdown;
@@ -157,7 +160,7 @@
       } else if (content) content.append(node);
     });
   }
-  const api = {parse, counts, renderFull, renderSummary, taipeiDate, stripTracking, reorder, wrapDays};
+  const api = {parse, counts, renderFull, renderSummary, taipeiDate, stripTracking, normalizeHtmlBlocks, reorder, wrapDays};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.WRTracking = api;
 })();

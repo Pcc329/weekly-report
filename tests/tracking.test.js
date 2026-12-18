@@ -49,4 +49,15 @@ test('接段落留空行，現行記事移除追蹤區，封存保留', () => {
  assert.ok(!current.includes('原始表')); assert.ok(current.includes('</details>\n\n# 2026-12-17'));
  assert.ok(tracking.reorder(log).includes('原始表'));
 });
+test('HTML 結束標籤後補空行，已有空行不重複加', () => {
+ const input='</details>\n10. **x**：y';
+ const output=tracking.normalizeHtmlBlocks(input);
+ assert.equal(output,'</details>\n\n10. **x**：y');
+ assert.equal(tracking.normalizeHtmlBlocks(output),output);
+ assert.equal(tracking.normalizeHtmlBlocks('</details>\n\n10. **x**：y'),'</details>\n\n10. **x**：y');
+ assert.equal(tracking.normalizeHtmlBlocks('</summary>\n內容'),'</summary>\n\n內容');
+ assert.equal(tracking.normalizeHtmlBlocks('</summary>\n \t\n內容'),'</summary>\n \t\n內容');
+ assert.equal(tracking.normalizeHtmlBlocks('</details>\r\n10. **x**：y'),'</details>\r\n\r\n10. **x**：y');
+ assert.equal(tracking.normalizeHtmlBlocks('</details>\n'),'</details>\n');
+});
 console.log('全部通過：' + passed + ' tests');
