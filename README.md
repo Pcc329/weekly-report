@@ -1,43 +1,43 @@
-# 📊 專案進度週報看板 (Weekly Status Dashboard)
+# III 產業資料庫專案報告中心
 
-這是一個自動化的週報發布系統，旨在透過單一、永久的網頁連結，為團隊提供即時、透明的專案進度資訊。
+這是以 GitHub Pages 發布的純靜態網站，彙整週報、工作記事、文件與公開檔案。
+不需要框架、套件安裝或建置工具。
 
-## 🌟 核心特色
+## 頁面
 
-- **單一來源 (Single Source of Truth)**：同事只需存取此網頁，即可看到最新的進度報告，無需頻繁下載 Word 附件。
-- **自動同步更新**：透過內嵌 Google Doc 發布技術，管理員只需編輯 Google 文件，網頁內容將自動同步更新。
-- **響應式設計**：支援電腦與手機瀏覽，方便隨時隨地查看。
-- **輕量化架構**：無需後端資料庫，維護成本極低。
+- `index.html`：本週、文件庫、檔案入口與歷史封存。
+- `weekly.html`：本週週報與週報封存選單。
+- `statusUpdate.html`：待追蹤檢視、搜尋與每日工作記事。
+- `files.html`：檔案搜尋、類型篩選與下載。
+- `team.html`：小隊任務看板。
+- `reader.html`：Markdown 文件閱讀器。
 
-## 🛠 運作原理
+## 資料來源
 
-1.  **內容層 (Content)**：使用 Google Doc 撰寫每週進度（包含本週達成目標、下週規劃、獲獎紀錄等）。
-2.  **發布層 (Publishing)**：透過 Google Doc「發布到網路」功能產生嵌入連結。
-3.  **展示層 (Presentation)**：本專案的 `index.html` 透過 `<iframe>` 讀取發布連結，並佈署於 **GitHub Pages** 提供穩定訪問。
+- `status.md`：待追蹤事項與每日工作記事；`tracking.js` 共用解析與顯示。
+- `report.md`：本週週報；`report/`、`status/` 保存既有封存。
+- `files/files.json`：檔案索引；`ideas.md` 保存想法池。
 
-## 📅 更新頻率
+## 待追蹤寫法
 
-- **發布時間**：每週五中午前 (Friday Release)。
-- **內容範圍**：包含資服業者資料庫清理進度、AI 自動補齊狀態、得獎名單比對結果等。
+表格欄位依序是：項目、分類、執行人、等誰、更新日、狀態。
+分組用 `### P0`、`### P1 需要決策`、`### P1 進行中`、`### P1 可結案`、`### P2`。
+狀態只寫「現況 → 下一步」（80 字內），經過寫在每日日誌。
+更新日用 `YYYY-MM-DD`；等誰寫卡在誰拍板，沒有就寫「—」。
+P0 沒有項目時寫「目前沒有。」；想法移到 `ideas.md`。
+日誌以 `# YYYY-MM-DD` 開頭，依日期接在檔案底部。
 
-## 🚀 如何使用
+## 每週五例行
 
-1. **對於管理員**：
-   - 直接開啟關聯的 Google Doc 進行編輯。
-   - 存檔後，變更將在幾分鐘內自動反映在此網頁上。
-   
-2. **對於團隊成員**：
-   - 請將本頁面網址加入瀏覽器書籤。
-   - 若內容未更新，請嘗試重新整理網頁。
+1. 整理本週成果至 `report.md`，將當週週報與工作記事另存到封存資料夾。
+2. 檢查待追蹤表，更新現況、等誰與更新日。
+3. 確認可結案項目移到 `status/待追蹤事項_已完成.md`，附結案日。
+4. 長期提醒改放行事曆，想法改放 `ideas.md`。
+5. 執行 `node tests/tracking.test.js`，以 `python -m http.server` 檢查三頁。
 
-## 📁 檔案說明
+## 檔案專區規則
 
-- `index.html`: 主要的入口網頁，包含 CSS 樣式與 Google Doc 嵌入連結。
-- `README.md`: 本說明文件。
-
-## 🔗 快速連結
-- [📅 Weekly Report (Friday Release)](weekly.html) - 每週五定期更新
-- [⚡ Status Update](realtime.html) - 專案最新進度隨時同步
-
----
-© 2025 III 產業資料庫專案小組 | Updated Every Friday
+來源是 Google Drive「週報」資料夾，只有「可公開」子資料夾的檔案會複製進 repo。
+其餘只放 Drive 連結，設 `visibility: "internal"` 與 `drive_url`，不填 `path`。
+公開檔案填 `visibility: "public"`、`path`、實際 `size_bytes`；路徑限 `files/` 或 `assets/`，不可含 `..`。
+日期不明填 `null`；簡報有 PDF 預覽時可填 `preview_pdf`；既有附件保留原路徑。

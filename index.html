@@ -322,6 +322,14 @@
 }
 @media(prefers-reduced-motion:reduce) { .wr-tracking * { transition:none!important; } }
 
+
+ .tab { min-height:44px; text-decoration:none; display:inline-flex; align-items:center; }
+ .doc-filters { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 20px; }
+ .doc-filters button { min-height:44px; padding:9px 14px; font:inherit; font-size:.85rem; background:white; color:var(--primary); border:1px solid #d5dfe3; border-radius:30px; cursor:pointer; }
+ .doc-filters button[aria-pressed="true"] { background:var(--primary); color:white; border-color:var(--primary); }
+ .doc-filters button:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
+ #document-cards [hidden] { display:none!important; }
+
 </style>
 <script src="tracking.js"></script>
 </head>
@@ -331,8 +339,14 @@
  <p>專案報告中心 · 數位轉型研究院</p>
 </header>
 
-<div class="container pinned">
- <div class="pinned-label">最新動態</div>
+<nav class="tabbar-outer" aria-label="報告中心導覽"><div class="tabbar-inner"><div class="tabbar" role="tablist" aria-label="報告分類">
+<button class="tab" role="tab" id="tab-week" aria-controls="panel-week" aria-selected="true" data-tab="week">本週</button>
+<button class="tab" role="tab" id="tab-docs" aria-controls="panel-docs" aria-selected="false" data-tab="docs">文件庫<span class="tab-count">17</span></button>
+<a class="tab" href="files.html">檔案</a>
+<button class="tab" role="tab" id="tab-archive" aria-controls="panel-archive" aria-selected="false" data-tab="archive">封存</button>
+</div></div></nav>
+<div class="container">
+<section class="panel pinned" id="panel-week" role="tabpanel" aria-labelledby="tab-week" data-panel="week"><div class="pinned-label">本週概覽</div>
 
  <section class="wr-tracking" aria-label="待追蹤事項"><div class="wr-heading"><h2>待追蹤事項</h2><a href="statusUpdate.html">看全部 →</a></div><div id="tracking-card-content" aria-busy="true"><p>載入待追蹤事項中…</p></div></section>
  <noscript><p class="card-message">請啟用 JavaScript 載入待追蹤事項，或使用上方連結查看完整內容。</p></noscript>
@@ -375,26 +389,8 @@
    <div class="log-loading"><span class="spinner"></span>載入更新中...</div>
   </div>
  </div>
-</div>
-
-<div class="tabbar-outer">
- <div class="tabbar-inner">
-  <div class="tabbar" role="tablist" aria-label="報告分類">
-   <button class="tab" role="tab" id="tab-progress" aria-controls="panel-progress" aria-selected="true" data-tab="progress">開發進度<span class="tab-count">4</span></button>
-   <button class="tab" role="tab" id="tab-database" aria-controls="panel-database" aria-selected="false" data-tab="database">資料庫升級<span class="tab-count">8</span></button>
-   <button class="tab" role="tab" id="tab-method" aria-controls="panel-method" aria-selected="false" data-tab="method">方法論<span class="tab-count">5</span></button>
-   <button class="tab" role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="false" data-tab="projects">專案應用</button>
-   <button class="tab" role="tab" id="tab-archive" aria-controls="panel-archive" aria-selected="false" data-tab="archive">歷史封存</button>
-  </div>
- </div>
-</div>
-
-<div class="container">
-
- <section class="panel" id="panel-progress" role="tabpanel" aria-labelledby="tab-progress" data-panel="progress">
-  <p class="panel-intro">系統目前的功能狀態、策略評估，以及對外開放測試的進行情形。</p>
-
-  <a href="docs/Systemboard.html" class="nav-card" style="border-left-color: #8b5cf6;">
+</section>
+<section class="panel" id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" data-panel="docs" hidden><h2 class="section-title">文件庫</h2><div class="doc-filters" role="group" aria-label="文件分類"></div><div id="document-cards"><a data-doc-category="策略" href="docs/Systemboard.html" class="nav-card" style="border-left-color: #8b5cf6;">
    <span class="card-icon">🗺️</span>
    <div class="card-body">
     <div class="card-title">系統全盤點</div>
@@ -402,8 +398,7 @@
    </div>
    <span class="card-badge" style="background:#ede9fe; color:#7c3aed;">查看 →</span>
   </a>
-
-  <a href="./docs/report_case_integration_20260624.html" class="nav-card" style="border-left-color: #d4820a;">
+<a data-doc-category="策略" href="./docs/report_case_integration_20260624.html" class="nav-card" style="border-left-color: #d4820a;">
    <span class="card-icon">🔗</span>
    <div class="card-body">
     <div class="card-title">智庫 × 案例庫整合評估</div>
@@ -411,32 +406,7 @@
    </div>
    <span class="card-badge" style="background:#fdf3e3; color:#d4820a;">策略評估</span>
   </a>
-
-  <div class="section-title">開放測試</div>
-
-  <a href="./docs/proposal_pilot_test_20260714.html" class="nav-card" style="border-left-color: #b1633a;">
-   <span class="card-icon">🧪</span>
-   <div class="card-body">
-    <div class="card-title">案例分析功能開放測試提案</div>
-    <div class="card-desc">69 筆真實案例 · 診斷驅動推薦 · 分階段開放與架構前置條件</div>
-   </div>
-   <span class="card-badge" style="background:#faefe8; color:#b1633a;">2026-07-14</span>
-  </a>
-
-  <a href="https://solution-finder-gray.vercel.app/feedback.html" class="nav-card" style="border-left-color: #0BA08C;">
-   <span class="card-icon">📝</span>
-   <div class="card-body">
-    <div class="card-title">測試回報表單</div>
-    <div class="card-desc">四里程碑任務制 · 隨填隨送 · 每次約 2–3 分鐘</div>
-   </div>
-   <span class="card-badge" style="background:#f4ede3; color:#8a6d4a;">已暫緩</span>
-  </a>
- </section>
-
- <section class="panel" id="panel-database" role="tabpanel" aria-labelledby="tab-database" data-panel="database" hidden>
-  <p class="panel-intro">Airtable 遷移至 Supabase 的評估、驗收與資安基線。依閱讀順序排列：為什麼升級 → 怎麼驗收 → 切換結果 → 切換後如何維護。</p>
-
-  <a href="./docs/db_upgrade_roadmap_20260730.html" class="nav-card" style="border-left-color: #35509e;">
+<a data-doc-category="資料庫" href="./docs/db_upgrade_roadmap_20260730.html" class="nav-card" style="border-left-color: #35509e;">
    <span class="card-icon">🛤️</span>
    <div class="card-body">
     <div class="card-title">資料庫升級路線圖</div>
@@ -444,8 +414,7 @@
    </div>
    <span class="card-badge" style="background:#eef1fa; color:#35509e;">2026-07-30</span>
   </a>
-
-  <a href="./docs/migration_acceptance_20260804.html" class="nav-card" style="border-left-color: #b08d3e;">
+<a data-doc-category="資料庫" href="./docs/migration_acceptance_20260804.html" class="nav-card" style="border-left-color: #b08d3e;">
    <span class="card-icon">✅</span>
    <div class="card-body">
     <div class="card-title">切換驗收結論（含測試方法）</div>
@@ -453,8 +422,7 @@
    </div>
    <span class="card-badge" style="background:#fbf4e8; color:#b08d3e;">2026-08-11</span>
   </a>
-
-  <a href="./docs/cutover_report_20260812.html" class="nav-card" style="border-left-color: #0f7b6c;">
+<a data-doc-category="資料庫" href="./docs/cutover_report_20260812.html" class="nav-card" style="border-left-color: #0f7b6c;">
    <span class="card-icon">🎉</span>
    <div class="card-body">
     <div class="card-title">切換完成報告</div>
@@ -462,8 +430,7 @@
    </div>
    <span class="card-badge" style="background:#e7f7f3; color:#0b6153;">2026-08-12</span>
   </a>
-
-  <a href="./docs/data_maintenance_plan_20260804.html" class="nav-card" style="border-left-color: #7a5c9e;">
+<a data-doc-category="資料庫" href="./docs/data_maintenance_plan_20260804.html" class="nav-card" style="border-left-color: #7a5c9e;">
    <span class="card-icon">🔐</span>
    <div class="card-body">
     <div class="card-title">切換後資料維護與權限規劃</div>
@@ -471,7 +438,7 @@
    </div>
    <span class="card-badge" style="background:#f1ecf8; color:#7a5c9e;">2026-08-04</span>
   </a>
-  <a href="./docs/data_health_review_20260827.html" class="nav-card" style="border-left-color: #1D9E75;">
+<a data-doc-category="資料庫" href="./docs/data_health_review_20260827.html" class="nav-card" style="border-left-color: #1D9E75;">
    <span class="card-icon">🩺</span>
     <div class="card-body">
     <div class="card-title">資料健康度評估與升級規劃</div>
@@ -479,9 +446,7 @@
    </div>
    <span class="card-badge" style="background:#e8f8f2; color:#1D9E75;">2026-08-27</span>
   </a>
-  <div class="section-title">資訊安全</div>
-
-  <a href="./docs/report_security_baseline_20260713.html" class="nav-card" style="border-left-color: #3d6b99;">
+<a data-doc-category="資安" href="./docs/report_security_baseline_20260713.html" class="nav-card" style="border-left-color: #3d6b99;">
    <span class="card-icon">🛡️</span>
    <div class="card-body">
     <div class="card-title">資安檢測基線與補強報告</div>
@@ -489,7 +454,7 @@
    </div>
    <span class="card-badge" style="background:#e9f0f7; color:#3d6b99;">2026-07-13</span>
   </a>
-    <a href="./docs/report_security_hardening_20260907.html" class="nav-card" style="border-left-color: #1D9E75;">
+<a data-doc-category="資安" href="./docs/report_security_hardening_20260907.html" class="nav-card" style="border-left-color: #1D9E75;">
    <span class="card-icon">🔧</span>
    <div class="card-body">
     <div class="card-title">資安補強執行報告</div>
@@ -497,8 +462,7 @@
    </div>
    <span class="card-badge" style="background:#e8f8f2; color:#1D9E75;">2026-09-07</span>
   </a>
-
-  <a href="./docs/migration_monthly_review_20260910.html" class="nav-card" style="border-left-color: #4b6fa8;">
+<a data-doc-category="資料庫" href="./docs/migration_monthly_review_20260910.html" class="nav-card" style="border-left-color: #4b6fa8;">
    <span class="card-icon">📊</span>
    <div class="card-body">
     <div class="card-title">移轉滿月重點盤點</div>
@@ -506,12 +470,7 @@
    </div>
    <span class="card-badge" style="background:#eef1f8; color:#4b6fa8;">2026-09-10</span>
   </a>
- </section>
-
- <section class="panel" id="panel-method" role="tabpanel" aria-labelledby="tab-method" data-panel="method" hidden>
-  <p class="panel-intro">可複用於其他專案的工作方法與流程教學。歡迎直接取用。</p>
-
-  <a href="./docs/weekly_report_method_sharing_20260716.html" class="nav-card" style="border-left-color: #2f5d7c;">
+<a data-doc-category="方法論" href="./docs/weekly_report_method_sharing_20260716.html" class="nav-card" style="border-left-color: #2f5d7c;">
    <span class="card-icon">🧭</span>
    <div class="card-body">
     <div class="card-title">結構化週報製作方法</div>
@@ -519,8 +478,7 @@
    </div>
    <span class="card-badge" style="background:#e8f0f5; color:#2f5d7c;">2026-07-16</span>
   </a>
-
-  <a href="./docs/methodology_training_20260729.html" class="nav-card" style="border-left-color: #0b6e5c;">
+<a data-doc-category="方法論" href="./docs/methodology_training_20260729.html" class="nav-card" style="border-left-color: #0b6e5c;">
    <span class="card-icon">📐</span>
    <div class="card-body">
     <div class="card-title">架構三視圖 × AI 協作方法論</div>
@@ -528,8 +486,7 @@
    </div>
    <span class="card-badge" style="background:#e6f3ef; color:#0b6e5c;">2026-07-29</span>
   </a>
-
-  <a href="./docs/complete_workflow_guide.html" class="nav-card" style="border-left-color: #0b6e5c;">
+<a data-doc-category="方法論" href="./docs/complete_workflow_guide.html" class="nav-card" style="border-left-color: #0b6e5c;">
    <span class="card-icon">🏁</span>
    <div class="card-body">
     <div class="card-title">從想法到上線 · 完整流程教學</div>
@@ -537,8 +494,7 @@
    </div>
    <span class="card-badge" style="background:#e6f3ef; color:#0b6e5c;">2026-07-30</span>
   </a>
-
-  <a href="https://github.com/Pcc329/pm-ai-workflow-kit" class="nav-card" style="border-left-color: #57606a;" target="_blank" rel="noopener">
+<a data-doc-category="方法論" href="https://github.com/Pcc329/pm-ai-workflow-kit" class="nav-card" style="border-left-color: #57606a;" target="_blank" rel="noopener">
    <span class="card-icon">🧰</span>
    <div class="card-body">
     <div class="card-title">PM 工作流方法論 Kit</div>
@@ -546,8 +502,7 @@
    </div>
    <span class="card-badge" style="background:#f0f2f4; color:#57606a;">GitHub →</span>
   </a>
-
-  <a href="./docs/incident_prevention_playbook_20260818.html" class="nav-card" style="border-left-color: #a83232;">
+<a data-doc-category="方法論" href="./docs/incident_prevention_playbook_20260818.html" class="nav-card" style="border-left-color: #a83232;">
    <span class="card-icon">🚨</span>
    <div class="card-body">
     <div class="card-title">從故障到防呆：事故應變方法論</div>
@@ -555,7 +510,7 @@
    </div>
    <span class="card-badge" style="background:#faeaea; color:#a83232;">2026-08-18</span>
   </a>
-    <a href="reader.html?file=sop/freshness-audit-sop.md" class="nav-card" style="border-left-color: #1D9E75;">
+<a data-doc-category="方法論" href="reader.html?file=sop/freshness-audit-sop.md" class="nav-card" style="border-left-color: #1D9E75;">
    <span class="card-icon">🔍</span>
    <div class="card-body">
     <div class="card-title">資料新鮮度稽核 SOP</div>
@@ -563,23 +518,15 @@
    </div>
    <span class="card-badge" style="background:#e8f8f2; color:#1D9E75;">2026-08-25</span>
   </a>
- </section>
-
- <section class="panel" id="panel-projects" role="tabpanel" aria-labelledby="tab-projects" data-panel="projects" hidden>
-  <p class="panel-intro">以產業資料庫支援委託專案的分析成果。互動儀表板需密碼登入。</p>
-
-  <a href="https://solution-finder-gray.vercel.app/platform-overview" class="nav-card" target="_blank" rel="noopener">
+<a data-doc-category="策略" href="https://solution-finder-gray.vercel.app/platform-overview" class="nav-card" target="_blank" rel="noopener">
    <span class="card-icon">📊</span>
    <div class="card-body">
     <div class="card-title">委託專案分析：互動儀表板</div>
     <div class="card-desc">以產業資料庫支援的分析成果 · 需密碼登入</div>
    </div>
    <span class="card-badge">互動儀表板 →</span>
-  </a>
-
- </section>
-
- <section class="panel" id="panel-archive" role="tabpanel" aria-labelledby="tab-archive" data-panel="archive" hidden>
+  </a></div></section>
+<section class="panel" id="panel-archive" role="tabpanel" aria-labelledby="tab-archive" data-panel="archive" hidden>
   <p class="panel-intro">已封存的週報與資料來源檢查紀錄，自動從 GitHub 讀取。</p>
 
   <div class="section-title">週報歷史版本</div>
@@ -671,8 +618,24 @@
    </div>
   </div>
 
- </section>
-
+ <div class="section-title">已結案提案</div>
+<a href="./docs/proposal_pilot_test_20260714.html" class="nav-card" style="border-left-color: #b1633a;">
+   <span class="card-icon">🧪</span>
+   <div class="card-body">
+    <div class="card-title">案例分析功能開放測試提案</div>
+    <div class="card-desc">69 筆真實案例 · 診斷驅動推薦 · 分階段開放與架構前置條件</div>
+   </div>
+   <span class="card-badge" style="background:#faefe8; color:#b1633a;">2026-07-14</span>
+  </a>
+<a href="https://solution-finder-gray.vercel.app/feedback.html" class="nav-card" style="border-left-color: #0BA08C;">
+   <span class="card-icon">📝</span>
+   <div class="card-body">
+    <div class="card-title">測試回報表單</div>
+    <div class="card-desc">四里程碑任務制 · 隨填隨送 · 每次約 2–3 分鐘</div>
+   </div>
+   <span class="card-badge" style="background:#f4ede3; color:#8a6d4a;">已暫緩</span>
+  </a>
+</section>
 </div>
 
 <footer>III 產業資料庫專案 · 數位轉型研究院 · 2026</footer>
@@ -681,7 +644,7 @@
 (function () {
   document.body.classList.remove('no-js');
 
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[role="tab"]'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
   var bar = document.querySelector('.tabbar');
   var valid = tabs.map(function (t) { return t.dataset.tab; });
@@ -1133,6 +1096,21 @@ loadEtlHistory();
   WRTracking.renderSummary(container, WRTracking.parse(await response.text()), new URLSearchParams(location.search).get('view'));
  } catch (_) { container.innerHTML = '<p>待追蹤事項暫時無法載入，請稍後再試。</p>'; }
  finally { container.setAttribute('aria-busy', 'false'); }
+})();
+</script>
+<script>
+(function () {
+ const container=document.querySelector('.doc-filters');
+ const cards=Array.from(document.querySelectorAll('[data-doc-category]'));
+ let selected='';
+ const buttons=[];
+ [['','全部'],['方法論','方法論'],['資料庫','資料庫'],['資安','資安'],['策略','策略']].forEach(([key,label])=>{
+  const button=document.createElement('button'); button.type='button'; button.dataset.category=key;
+  button.textContent=label+' '+cards.filter(c=>!key || c.dataset.docCategory===key).length;
+  button.addEventListener('click',()=>{selected=key;apply();}); container.append(button); buttons.push([button,key]);
+ });
+ function apply() {buttons.forEach(([b,key])=>b.setAttribute('aria-pressed',String(key===selected)));cards.forEach(c=>{c.hidden=Boolean(selected&&c.dataset.docCategory!==selected);});}
+ apply();
 })();
 </script>
 </body>
