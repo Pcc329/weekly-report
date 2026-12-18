@@ -500,4 +500,16 @@
 
 </details>
 
-3. **待辦**：與崇惟確認3.6萬筆的目標表與寫入方式（3.6萬筆以批次或暫存表＋一次性比對寫入，通常數秒內完成）；確認`district`寫入的值格式；寫入完成後以12/17 17:57快照比對筆數
+3. **崇惟匯入大筆公司資料至`companies`**（10:07:15單一交易）：新增35,289家，`companies`由1,104增為36,393；原有1,104家未更新。CHECK約束未移除即寫入成功，移除CHECK的SQL（Project `claude/sql_companies_drop_checks_2026-12-18.sql`）未執行
+
+<details>
+<summary>詳細：寫入內容與前台影響</summary>
+
+- 寫入欄位：`company_id`、`company_name`、`capital`、`established_date`、`company_status`（正常營業）、`city`、`tax_primary_code`／`tax_primary_name`、`tax_code_2～4`、`tax_address`、`org_type`、`uses_invoice`、`district`、`is_active`（true）；`data_source`、`region`、`it_code_rank`為NULL
+- 筆數對照：12/16組長判定標準「稅籍前4項含J582／62／63」35,286家
+- 前台口徑：`companies_with_counts` 36,393、統計公司數口徑（排除暫停營業）36,392；查公司頁與首頁公司數會包含新匯入公司
+- 與12/16母體設計（母體放`registry_companies`、找到方案或案例才進`companies`）不同
+
+</details>
+
+4. **待辦**：與崇惟確認3.6萬筆的目標表與寫入方式（3.6萬筆以批次或暫存表＋一次性比對寫入，通常數秒內完成）；確認`district`寫入的值格式；寫入完成後以12/17 17:57快照比對筆數
