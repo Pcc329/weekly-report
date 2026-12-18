@@ -482,3 +482,22 @@
 </details>
 
 9. **待辦**：崇惟寫入後以17:57快照比對筆數（18:02已通知崇惟開始寫入）；OneDrive資料夾內備份檔（12/01起）皆顯示同步中，雲端同步狀態待確認；`companies.is_active`寫入依據與來源（稅籍完整檔「營業中」名單、商工登記公司狀態）；稅籍完整檔（`BGMOPEN1.csv`）比對其餘657家的`tax_address`、`hq_tax_id`、`org_type`、`uses_invoice`、`district`，及255家的`tax_code`；`city`空白10家是否以稅籍地址補`city`／`region`；欄位字典補登今日9欄；ETL更新稅籍代號時`company_tax_industry`與`companies.tax_code_2～4`兩邊同步寫入；`registry_companies`匯入CSV（母體用途）；13家名稱差異確認；`cases.provider_linked_company_id`無FK待評估
+
+# 2026-12-18
+
+1. **崇惟寫入作業未成功**（約3.6萬筆）：查詢時（09:43）各表筆數與12/17 17:57快照相同（`solutions` 2,493、`companies` 1,104、`cases` 115、`registry_companies` 0、`contacts` 677），整批回滾、無部分寫入；原因為單句執行時間超過上限，不是筆數限制
+2. **`sf_editor`執行時間上限調整**：`statement_timeout` 60s→10min，新增`lock_timeout` 10s；PPC於SQL Editor執行並驗證，崇惟需重新連線才生效
+
+<details>
+<summary>詳細：日誌、判讀、調整內容</summary>
+
+- **`postgres_logs`**（時間為台北時間）：09:36:10 `canceling statement due to statement timeout`；09:41:33 `new row for relation "companies" violates check constraint "companies_district_check"`。日誌未記錄送出的帳號；同時段`sf_editor`以DBeaver連線操作`companies`
+- **`pg_stat_user_tables`**：`registry_companies` `n_tup_ins` 0；`companies` `n_tup_ins` 1,130（無3.6萬筆新增痕跡）；`companies`於09:34:48 autovacuum
+- **限制說明**：Postgres／Supabase無筆數上限；Free方案資料庫容量500MB，目前27MB。`sf_editor`的`statement_timeout=60s`為12/11建立角色時的設定
+- **調整**：`alter role sf_editor set statement_timeout = '10min';`、`alter role sf_editor set lock_timeout = '10s';`（`lock_timeout`：等不到鎖10秒即放棄，避免卡住前台）；驗證`rolconfig`為`{statement_timeout=10min,lock_timeout=10s}`；`sf_readonly`維持30s。回復：`alter role sf_editor set statement_timeout = '60s'; alter role sf_editor reset lock_timeout;`
+- **其他選項（未採用，供日後參考）**：連線層級`set statement_timeout`（只影響單次連線）；ETL專用角色（排程用長上限、手動操作維持短上限）
+- **`district`格式**：check為`^.{1,4}[區鄉鎮市]$`，只存區名（例：大安區、竹北市）；「臺北市大安區」、「大安」、空字串會被擋下
+
+</details>
+
+3. **待辦**：與崇惟確認3.6萬筆的目標表與寫入方式（3.6萬筆以批次或暫存表＋一次性比對寫入，通常數秒內完成）；確認`district`寫入的值格式；寫入完成後以12/17 17:57快照比對筆數
