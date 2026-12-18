@@ -55,11 +55,13 @@
   <section id="consent" class="hidden">
     <p>下列應用程式要求以你的身分<strong>唯讀</strong>查詢「產業策略智庫」資料：</p>
     <dl class="kv">
-      <div><dt>應用程式</dt><dd id="clientName"></dd></div>
+      <div><dt>應用程式</dt><dd><span id="clientName"></span> <span style="font-weight:400;color:var(--mute);font-size:12.5px">（名稱由應用程式自行申報）</span></dd></div>
+      <div><dt>類別</dt><dd id="clientKind"></dd></div>
       <div><dt>回呼網址</dt><dd id="redirectHost"></dd></div>
       <div><dt>登入身分</dt><dd id="userEmail"></dd></div>
     </dl>
-    <div id="untrusted" class="warn hidden">此應用程式的回呼網址不是 Claude（claude.ai／claude.com），可能是釣魚連結。<br>為了安全，<strong>不提供核准</strong>，只能拒絕。如果你剛剛確實是從 Claude 發起連線，請關閉此頁並回報。</div>
+    <div id="untrusted" class="warn hidden">此應用程式的回呼網址不在允許清單（Claude、ChatGPT、本機應用程式），可能是釣魚連結。<br>為了安全，<strong>不提供核准</strong>，只能拒絕。如果你剛剛確實是從上述工具發起連線，請關閉此頁並回報。</div>
+    <div id="loopbackNote" class="note hidden">授權碼只會送回<strong>你這台電腦</strong>上的程式。請確認是你本人剛剛在本機（例如 Codex）發起的連線。</div>
     <div class="note">核准後，該應用程式可在你的權限範圍內讀取方案、公司、案例等資料（<strong>不能修改任何資料</strong>）。你可以隨時撤銷。</div>
     <div class="row">
       <button class="primary" id="approveBtn">核准</button>
@@ -80,7 +82,9 @@
 var CFG = {
   url: 'https://apdbvjruevjprslhhvlx.supabase.co',
   key: 'sb_publishable_2aioW0CXtAtszY2_72isDg_jeQ_ekfg',
-  trustedHosts: ['claude.ai', 'claude.com']   // 只有這些回呼網址的用戶端可以被核准（防同意釣魚）
+  // 只有這些回呼網址的用戶端可以被核准（防同意釣魚）
+  httpsHosts: { 'claude.ai': 'Claude', 'claude.com': 'Claude', 'chatgpt.com': 'ChatGPT' }, // 含其子網域
+  loopbackHosts: ['127.0.0.1', 'localhost', '[::1]']   // RFC 8252：本機程式（Codex 等），http、任意 port
 };
 
 function $(id){ return document.getElementById(id); }
@@ -92,8 +96,8 @@ var sb = null;
 var session = null;
 
 function go(url){
-  // 只允許 https；測試時可注入 window.__go
-  if (!/^https:\/\//i.test(url)) { fail('收到不安全的轉址網址，已中止。'); return; }
+  // 只轉址到允許清單內的回呼網址；測試時可注入 window.__go
+  if (!classify(url)) { fail('收到不安全的轉址網址，已中止。'); return; }
   (window.__go || function(u){ window.location.assign(u); })(url);
 }
 
@@ -103,32 +107,46 @@ function fail(msg){
   setStatus(msg);
 }
 
-function hostOf(u){
-  try { var x = new URL(u); return x.protocol === 'https:' ? x.hostname.toLowerCase() : ''; } catch(e){ return ''; }
+// 回傳 { label, display } 或 null（不在允許清單）
+function classify(u){
+  var x;
+  try { x = new URL(u); } catch(e){ return null; }
+  if (x.username || x.password || x.hash) return null;          // 擋 https://claude.ai@evil.com 與 fragment
+  var host = x.hostname.toLowerCase();
+  if (x.protocol === 'https:' && !x.port){
+    for (var h in CFG.httpsHosts){
+      if (host === h || host.endsWith('.' + h)) return { label: CFG.httpsHosts[h], display: host };
+    }
+    return null;
+  }
+  if (x.protocol === 'http:' && CFG.loopbackHosts.indexOf(host) !== -1){
+    return { label: '本機應用程式（Codex 等）', display: x.host, loopback: true };
+  }
+  return null;
 }
-function isTrusted(host){
-  return CFG.trustedHosts.some(function(h){ return host === h || host.endsWith('.' + h); });
-}
+window.__classify = classify;   // 供測試
 
 async function loadConsent(){
   setStatus('讀取授權資訊…');
   var r = await sb.auth.oauth.getAuthorizationDetails(authId);
-  if (r.error || !r.data){ fail('授權請求無效或已過期，請回到 Claude 重新發起連線。'); return; }
+  if (r.error || !r.data){ fail('授權請求無效或已過期，請回到原本的 AI 工具重新發起連線。'); return; }
   var d = r.data;
   if (d.redirect_url){ go(d.redirect_url); return; }   // 先前已核准過的用戶端：直接放行
 
   var client = d.client || {};
   var name = client.name || d.client_name || '（未命名的應用程式）';
   var uri = d.redirect_uri || client.redirect_uri || (client.redirect_uris && client.redirect_uris[0]) || '';
-  var host = hostOf(uri);
-  var trusted = !!host && isTrusted(host);
+  var c = classify(uri);
+  var trusted = !!c;
 
   $('title').textContent = '授權連線';
   setStatus('');
   $('clientName').textContent = name;                        // textContent：不會執行任何 HTML
-  $('redirectHost').textContent = host || '（無效或非 https）';
+  $('clientKind').textContent = trusted ? c.label : '不在允許清單';
+  $('redirectHost').textContent = trusted ? c.display : (uri || '（無回呼網址）');
   $('userEmail').textContent = (session && session.user && session.user.email) || '';
   show('untrusted', !trusted);
+  show('loopbackNote', trusted && !!c.loopback);
   $('approveBtn').classList.toggle('hidden', !trusted);
   show('loginForm', false);
   show('consent', true);
@@ -139,7 +157,7 @@ async function decide(approve){
   $('consentErr').textContent = '';
   var r = approve ? await sb.auth.oauth.approveAuthorization(authId) : await sb.auth.oauth.denyAuthorization(authId);
   if (r.error || !r.data || !r.data.redirect_url){
-    $('consentErr').textContent = '操作失敗，請回到 Claude 重新發起連線。';
+    $('consentErr').textContent = '操作失敗，請回到原本的 AI 工具重新發起連線。';
     $('approveBtn').disabled = false; $('denyBtn').disabled = false;
     return;
   }
@@ -159,7 +177,7 @@ async function onLogin(ev){
 }
 
 async function init(){
-  if (!/^[\w-]{8,200}$/.test(authId || '')){ fail('缺少授權編號。請從 Claude 的「連接器」設定發起連線，不要直接開啟此頁。'); return; }
+  if (!/^[\w-]{8,200}$/.test(authId || '')){ fail('缺少授權編號。請從 AI 工具（Claude、ChatGPT、Codex）的連接器設定發起連線，不要直接開啟此頁。'); return; }
   sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
   $('loginForm').addEventListener('submit', onLogin);
   $('approveBtn').addEventListener('click', function(){ decide(true); });
@@ -172,7 +190,7 @@ async function init(){
   await loadConsent();
 }
 
-init().catch(function(){ fail('發生未預期的錯誤，請重新整理頁面或回到 Claude 重新發起連線。'); });
+init().catch(function(){ fail('發生未預期的錯誤，請重新整理頁面或回到原本的 AI 工具重新發起連線。'); });
 })();
 </script>
 </body>
