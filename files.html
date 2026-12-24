@@ -83,6 +83,11 @@ footer { text-align:center; padding:20px; color:#60717c; font-size:.75rem; }
  const filters = document.querySelector('.file-filters');
  const warning = document.getElementById('files-warning');
  let items = [], type = '', query = '';
+ // 檔案專區的專屬區塊：files.json 項目的 series 值對應這裡的名稱，依此順序顯示在月份列表之前
+ const SERIES = {
+  '週會報告素材': {id:'weekly-meeting', note:'每週五更新：營運進度・趨勢洞察・風險預警'},
+  'Landscape 點交會議': {id:'landscape-handover', note:'12/29（二）資服廠商資料庫點交：會議文件與資料來源'}
+ };
  const e = value => String(value == null ? '' : value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function validPath(value) {
   if (typeof value !== 'string' || !/^(files|assets)\//.test(value)) return false;
@@ -121,10 +126,10 @@ footer { text-align:center; padding:20px; color:#60717c; font-size:.75rem; }
   });
   const matching = base.filter(item=>!type || item.type===type);
   const row = item=>'<article class="file-row" data-file-id="'+e(item.id)+'">'+kind(item)+'<div>'+details(item)+'</div><div class="file-actions">'+actions(item)+'</div></article>';
-  const series = matching.filter(item=>item.series==='週會報告素材');
   const groups = new Map();
-  matching.filter(item=>item.series!=='週會報告素材').forEach(item=>{ const month=item.date ? item.date.slice(0,7) : ''; if(!groups.has(month)) groups.set(month,[]); groups.get(month).push(item); });
-  content.innerHTML=(series.length ? '<section class="file-series" id="weekly-meeting"><h2>週會報告素材</h2><p class="series-note">每週五更新：營運進度・趨勢洞察・風險預警</p><div class="file-rows">'+series.map(row).join('')+'</div></section>' : '') +
+  matching.filter(item=>!SERIES[item.series]).forEach(item=>{ const month=item.date ? item.date.slice(0,7) : ''; if(!groups.has(month)) groups.set(month,[]); groups.get(month).push(item); });
+  content.innerHTML=Object.entries(SERIES).map(([name,info])=>{const list=matching.filter(item=>item.series===name);
+   return list.length ? '<section class="file-series" id="'+e(info.id)+'"><h2>'+e(name)+'</h2><p class="series-note">'+e(info.note)+'</p><div class="file-rows">'+list.map(row).join('')+'</div></section>' : '';}).join('') +
    [...groups].map(([month,entries])=>'<section class="file-month"><h2>'+ (month ? month.slice(0,4)+' 年 '+Number(month.slice(5))+' 月' : '日期待補')+'</h2><div class="file-rows">'+entries.map(row).join('')+'</div></section>').join('');
   if(!matching.length) content.innerHTML='<p class="file-error">沒有符合的檔案，試試清除搜尋或改選「全部」。</p>';
  }
