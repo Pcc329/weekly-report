@@ -136,7 +136,7 @@ footer { text-align:center; padding:20px; color:#60717c; font-size:.75rem; }
    items=data.items.filter(item=>{try{return validItem(item);}catch(_){return false;}}).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
    const skipped=data.items.length-items.length;
    if(skipped) {warning.textContent='有 '+skipped+' 筆設定有誤未顯示';warning.hidden=false;}
-   const latest=items.find(item=>item.date && item.series!=='週會報告素材');
+   const latest=items.find(item=>item.date);
    if(latest) featured.innerHTML='<section class="featured"><p class="eyebrow">最新檔案</p>'+kind(latest)+details(latest).replace('<h3>','<h2>').replace('</h3>','</h2>')+'<div class="file-actions">'+actions(latest)+'</div></section>';
    render();
   } catch(_) {content.innerHTML='<p class="file-error">檔案清單暫時無法載入</p>';}
