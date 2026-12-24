@@ -32,8 +32,9 @@ P0 沒有項目時寫「目前沒有。」；想法移到 `ideas.md`。
 1. 整理本週成果至 `report.md`，將當週週報與工作記事另存到封存資料夾。
 2. 檢查待追蹤表，更新現況、等誰與更新日。
 3. 確認可結案項目移到 `status/待追蹤事項_已完成.md`，附結案日。
-4. 長期提醒改放行事曆，想法改放 `ideas.md`。
-5. 執行 `node tests/tracking.test.js`，以 `python -m http.server` 檢查三頁。
+4. 週會報告素材放 Drive「週報/院內限定」，在 `files/files.json` 加一筆 `series: "週會報告素材"`（`visibility: "internal"`、`drive_url`），檔案專區會顯示在「週會報告素材」區塊。
+5. 長期提醒改放行事曆，想法改放 `ideas.md`。
+6. 執行 `node tests/tracking.test.js`，以 `python -m http.server` 檢查三頁。
 
 ## 檔案專區規則
 

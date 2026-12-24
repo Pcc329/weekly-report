@@ -1,6 +1,26 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-24",
   "items": [
+    {
+      "id": "weekly-meeting-20261224",
+      "title": "週會報告素材（營運・趨勢・風險）｜2026-12-24",
+      "desc": "2026-12-21～12-24",
+      "type": "簡報",
+      "date": "2026-12-24",
+      "visibility": "internal",
+      "series": "週會報告素材",
+      "drive_url": "https://drive.google.com/file/d/1VQHEtMnlPdwD6FFYzpIEzFVzwvyUpRrk/view"
+    },
+    {
+      "id": "weekly-meeting-20261218",
+      "title": "週會報告素材（營運・趨勢・風險）｜2026-12-18",
+      "desc": "2026-12-14～12-18",
+      "type": "簡報",
+      "date": "2026-12-18",
+      "visibility": "internal",
+      "series": "週會報告素材",
+      "drive_url": "https://drive.google.com/file/d/1Ik0S8qpWag5NgAJV8qwaKARcgWwXLEri/view"
+    },
     {
       "id": "deck-20260814-v10",
       "title": "資服產業資料庫簡報 V10",

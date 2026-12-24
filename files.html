@@ -32,6 +32,9 @@ input[type="search"] { width:100%; font:inherit; min-height:44px; padding:10px 1
 .file-filters button { min-height:44px; border:1px solid #d4dfe3; padding:9px 16px; border-radius:30px; background:white; color:var(--primary); font:inherit; font-size:.85rem; cursor:pointer; }
 .file-filters button[aria-pressed="true"] { background:var(--primary); color:white; border-color:var(--primary); }
 .file-month { margin:24px 0; }
+.file-series { margin:24px 0 32px; }
+.file-series h2 { font-size:1.05rem; border-left:3px solid var(--teal); padding-left:10px; margin:0 0 4px; }
+.file-series .series-note { margin:0 0 12px 13px; color:#5b6b73; font-size:.85rem; }
 .file-month h2 { font-size:1rem; border-left:3px solid var(--teal); padding-left:10px; margin:0 0 12px; }
 .file-rows { background:white; border:1px solid #dde5e8; border-radius:10px; overflow:hidden; }
 .file-row { display:grid; grid-template-columns:60px minmax(0,1fr) auto; gap:16px; padding:20px; align-items:center; border-bottom:1px solid #e8edef; }
@@ -117,9 +120,12 @@ footer { text-align:center; padding:20px; color:#60717c; font-size:.75rem; }
    button.addEventListener('click',()=>{ type=key; render(); }); filters.append(button);
   });
   const matching = base.filter(item=>!type || item.type===type);
+  const row = item=>'<article class="file-row" data-file-id="'+e(item.id)+'">'+kind(item)+'<div>'+details(item)+'</div><div class="file-actions">'+actions(item)+'</div></article>';
+  const series = matching.filter(item=>item.series==='週會報告素材');
   const groups = new Map();
-  matching.forEach(item=>{ const month=item.date ? item.date.slice(0,7) : ''; if(!groups.has(month)) groups.set(month,[]); groups.get(month).push(item); });
-  content.innerHTML=[...groups].map(([month,entries])=>'<section class="file-month"><h2>'+ (month ? month.slice(0,4)+' 年 '+Number(month.slice(5))+' 月' : '日期待補')+'</h2><div class="file-rows">'+entries.map(item=>'<article class="file-row" data-file-id="'+e(item.id)+'">'+kind(item)+'<div>'+details(item)+'</div><div class="file-actions">'+actions(item)+'</div></article>').join('')+'</div></section>').join('');
+  matching.filter(item=>item.series!=='週會報告素材').forEach(item=>{ const month=item.date ? item.date.slice(0,7) : ''; if(!groups.has(month)) groups.set(month,[]); groups.get(month).push(item); });
+  content.innerHTML=(series.length ? '<section class="file-series" id="weekly-meeting"><h2>週會報告素材</h2><p class="series-note">每週五更新：營運進度・趨勢洞察・風險預警</p><div class="file-rows">'+series.map(row).join('')+'</div></section>' : '') +
+   [...groups].map(([month,entries])=>'<section class="file-month"><h2>'+ (month ? month.slice(0,4)+' 年 '+Number(month.slice(5))+' 月' : '日期待補')+'</h2><div class="file-rows">'+entries.map(row).join('')+'</div></section>').join('');
   if(!matching.length) content.innerHTML='<p class="file-error">沒有符合的檔案，試試清除搜尋或改選「全部」。</p>';
  }
  async function load() {
@@ -130,7 +136,7 @@ footer { text-align:center; padding:20px; color:#60717c; font-size:.75rem; }
    items=data.items.filter(item=>{try{return validItem(item);}catch(_){return false;}}).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
    const skipped=data.items.length-items.length;
    if(skipped) {warning.textContent='有 '+skipped+' 筆設定有誤未顯示';warning.hidden=false;}
-   const latest=items.find(item=>item.date);
+   const latest=items.find(item=>item.date && item.series!=='週會報告素材');
    if(latest) featured.innerHTML='<section class="featured"><p class="eyebrow">最新檔案</p>'+kind(latest)+details(latest).replace('<h3>','<h2>').replace('</h3>','</h2>')+'<div class="file-actions">'+actions(latest)+'</div></section>';
    render();
   } catch(_) {content.innerHTML='<p class="file-error">檔案清單暫時無法載入</p>';}
