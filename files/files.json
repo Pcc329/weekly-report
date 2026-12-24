@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-24",
   "items": [
     {
       "id": "deck-20260814-v10",
@@ -50,16 +50,6 @@
       "visibility": "public",
       "path": "assets/industry_database_erd_simplified.png",
       "size_bytes": 235289
-    },
-    {
-      "id": "img-taxid",
-      "title": "Landscape 統編錯誤對照表",
-      "desc": "資料清理紀錄",
-      "type": "圖片",
-      "date": null,
-      "visibility": "public",
-      "path": "assets/landscape_taxid_error_table.png",
-      "size_bytes": 351608
     }
   ]
 }
