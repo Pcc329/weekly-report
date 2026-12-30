@@ -381,7 +381,7 @@ function formatStatusArchive(fileName) {
 (async function () {
  const container = document.getElementById('tracking-card-content');
  try {
-  const response = await fetch('status.md', {cache: 'no-cache'});
+  const response = await fetch('status.md?t=' + Date.now(), {cache: 'no-store'});
   if (!response.ok) throw new Error('Status unavailable');
   WRTracking.renderFull(container, WRTracking.parse(await response.text()), new URLSearchParams(location.search).get('view'));
  } catch (_) { container.innerHTML = '<p>待追蹤事項暫時無法載入，請稍後再試。</p>'; }
