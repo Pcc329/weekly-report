@@ -1,6 +1,16 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-31",
   "items": [
+    {
+      "id": "weekly-meeting-20261231",
+      "title": "週會報告素材（營運・趨勢・風險）｜2026-12-31",
+      "desc": "2026-12-21～12-24",
+      "type": "簡報",
+      "date": "2026-12-31",
+      "visibility": "internal",
+      "series": "週會報告素材",
+      "drive_url": "https://drive.google.com/file/d/1SgDd3jsiysJdoeEc5fBJyoTLcKFVao4S/view"
+    },
     {
       "id": "weekly-meeting-20261224",
       "title": "週會報告素材（營運・趨勢・風險）｜2026-12-24",
